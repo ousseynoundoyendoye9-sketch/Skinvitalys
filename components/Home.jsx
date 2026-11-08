@@ -1,174 +1,470 @@
-// Home page sections — hero, category index, philosophy
+// Home.jsx — Hero · Exigence · Rituel Complet · Nos Produits + Footer
+const { useEffect, useRef, useState } = React;
 
-function Hero({ setRoute, heroHeadline, heroSub }) {
-  const words = [
-    { text: "ÉCLAT",     cls: "sv-display sv-hero-word sv-hero-word-display" },
-    { text: "DOUCEUR",   cls: "sv-display sv-hero-word sv-hero-word-display" },
-    { text: "Confiance", cls: "sv-hero-word sv-hero-word-script" }
-  ];
+/* ===================================================
+   UTILITAIRE — Image avec fallback élégant brand
+=================================================== */
+function ImgFallback({ src, alt, className, style, placeholder }) {
+  const [err, setErr] = useState(false);
+  if (err || !src) {
+    return (
+      <div className={`sv-img-ph ${className || ''}`} style={style} aria-label={alt}>
+        {placeholder && (
+          <span className="sv-italic" style={{ fontSize: 13, opacity: 0.4, color: '#E8A4B0' }}>
+            {placeholder}
+          </span>
+        )}
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      style={style}
+      onError={() => setErr(true)}
+    />
+  );
+}
+
+/* ===================================================
+   01 — HERO
+=================================================== */
+function Hero({ setRoute, heroSub }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const gsap = window.gsap;
+    const ST = window.ScrollTrigger;
+    if (!gsap || !ST) return;
+
+    const ctx = gsap.context(() => {
+      // Entrée hero
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.from('.sv-hw', {
+        opacity: 0, y: 70, filter: 'blur(16px)',
+        duration: 1.1, stagger: 0.25
+      })
+        .from('.sv-hero-img', {
+          opacity: 0, scale: 1.05, duration: 1.8, ease: 'power2.out'
+        }, 0.2)
+        .from('.sv-hero-cta-floating', {
+          opacity: 0, y: 24, duration: 0.8
+        }, '-=0.6')
+        .from('.sv-hero-product-card', {
+          opacity: 0, x: 40, duration: 0.8
+        }, '-=0.7');
+
+      // Effet staircase — hero rétrécit comme un escalier quand section 2 arrive
+      const exigenceEl = document.querySelector('.sv-exigence');
+      if (exigenceEl) {
+        gsap.to(ref.current, {
+          scale: 0.86,
+          borderRadius: '28px',
+          filter: 'brightness(0.4)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: exigenceEl,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: 1.8
+          }
+        });
+      }
+    }, ref);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="sv-hero" data-screen-label="Hero">
-      {/* Layer 1 */}
+    <section className="sv-hero" ref={ref}>
       <div className="sv-hero-bg" />
-      <div className="sv-hero-stars">
-        {[...Array(40)].map((_, i) => (
-          <span key={i} style={{
-            left: `${(i * 37) % 100}%`,
-            top: `${(i * 53) % 90}%`,
-            opacity: 0.1 + ((i * 17) % 50) / 100,
-            animationDelay: `${i * 0.2}s`
-          }} />
-        ))}
-      </div>
 
-      {/* Layer 2 — mots animés en cascade */}
-      <div className="sv-hero-words" aria-hidden="false">
+      {/* Mots éditoriaux — z:1, derrière l'image */}
+      <div className="sv-hero-words">
         <h1 className="sv-hero-title-stack">
-          {words.map((w, i) => (
-            <motion.span
-              key={w.text}
-              className={w.cls}
-              initial={{ opacity: 0, y: 60, filter: "blur(12px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 1.1, delay: 0.3 + i * 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {w.text}
-            </motion.span>
-          ))}
+          <span className="sv-hw sv-display sv-hero-word sv-hero-word-display" style={{ color: '#E8A4B0' }}>
+            ÉCLAT
+          </span>
+          <span className="sv-hw sv-display sv-hero-word sv-hero-word-display" style={{ color: '#E8A4B0' }}>
+            DOUCEUR
+          </span>
+          <span className="sv-hw sv-italic sv-hero-word sv-hero-word-script" style={{ color: '#F5F0EE', fontFamily: "'Cormorant Garamond', serif" }}>
+            Confiance
+          </span>
         </h1>
       </div>
 
-      {/* Layer 3 — image personnages */}
-      <motion.div
+      {/* Image personnages — z:2, au-dessus du texte */}
+      <div
         className="sv-hero-img"
-        style={{ backgroundImage: `url("assets/hero-cloud.png")` }}
-        initial={{ opacity: 0, scale: 1.04 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.6, ease: "easeOut" }}
+        style={{ backgroundImage: 'url("assets/hero-cloud.webp")' }}
       />
       <div className="sv-hero-vignette" />
 
-      {/* Top meta */}
-      <motion.div
-        className="sv-hero-tags"
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-      >
-        <span>EST. 2026</span>
-        <span className="sv-dot">•</span>
-        <span>PARIS</span>
-        <span className="sv-dot">•</span>
-        <span>FRANCE</span>
-      </motion.div>
-
-      {/* Bottom-left CTA */}
-      <motion.div
-        className="sv-hero-cta-floating"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, delay: 1.1, ease: "easeOut" }}
-      >
-        <button className="sv-btn-outline" onClick={() => setRoute({ page: "catalog", category: "collagenes" })}>
-          Découvrir la collection
+      {/* CTA bas gauche */}
+      <div className="sv-hero-cta-floating">
+        <button
+          className="sv-btn-outline"
+          onClick={() => setRoute({ page: 'catalog', category: 'collagenes' })}
+        >
+          DÉCOUVRIR LA COLLECTION
         </button>
-        <button className="sv-link-under" onClick={() => setRoute({ page: "inspiration" })}>
-          Notre philosophie
-        </button>
-      </motion.div>
-
-      {/* Bottom-right tagline pill */}
-      <motion.div
-        className="sv-hero-tagline-pill sv-glass"
-        initial={{ opacity: 0, x: 30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.9, delay: 1.3, ease: "easeOut" }}
-      >
-        <span className="sv-italic">{heroSub}</span>
-      </motion.div>
-    </section>
-  );
-}
-
-function CategoryIndex({ setRoute, categories }) {
-  const order = ["collagenes", "lait", "gels", "parfums", "huiles"];
-  return (
-    <section className="sv-cat-index" data-screen-label="Catégories">
-      <div className="sv-section-head">
-        <p className="sv-eyebrow sv-italic">— Quatre univers —</p>
-        <h2 className="sv-display sv-section-title">LE RITUEL COMPLET</h2>
-        <p className="sv-italic sv-section-lead">
-          De l'éclat du visage à la lumière du cheveu — quatre collections, une même obsession du geste.
-        </p>
+        {/* La page Philosophie est retirée en attendant sa refonte. */}
       </div>
 
-      <ul className="sv-cat-grid">
-        {order.map((id, i) => {
-          const c = categories[id];
-          return (
-            <motion.li
-              key={id}
-              className="sv-cat-card"
-              onClick={() => setRoute({ page: "catalog", category: id })}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -8, transition: { duration: 0.3 } }}
-            >
-              <div className="sv-cat-num">0{i + 1}</div>
-              <div className="sv-cat-visual" style={{
-                background: `radial-gradient(circle at 50% 60%, ${c.accent}55, transparent 70%)`
-              }}>
-                <BottleSilhouette
-                  variant={["dropper", "jar", "bottle", "tube", "pump"][i]}
-                  accent={c.accent}
-                  soft={c.accentSoft} />
-              </div>
-              <div className="sv-cat-meta">
-                <p className="sv-eyebrow sv-italic">Collection</p>
-                <h3 className="sv-display sv-cat-name" style={{ color: c.accent }}>{c.name.toUpperCase()}</h3>
-                <p className="sv-italic sv-soft">{c.tagline}</p>
-                <span className="sv-cat-arrow">→</span>
-              </div>
-            </motion.li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-function PhilosophyStrip() {
-  return (
-    <section className="sv-philo" data-screen-label="Philosophie">
-      <div className="sv-philo-grid">
-        <div className="sv-philo-pre">
-          <p className="sv-eyebrow sv-italic">— Manifeste —</p>
+      {/* Mini carte produit bas droite — style NØRD */}
+      <div className="sv-hero-product-card" onClick={() => setRoute({ page: 'catalog', category: 'lait' })}>
+        <div className="sv-hero-pc-img-wrap">
+          <ImgFallback
+            src="assets/aveeno_fond_noir.webp"
+            alt="Aveeno Lait de Corps"
+            className="sv-hero-pc-img"
+            placeholder=""
+          />
         </div>
-        <h2 className="sv-display sv-philo-title">
-          UN SOIN<br />SANS GENRE,<br />
-          <span className="sv-rose">AVEC ÂME.</span>
+        <div className="sv-hero-pc-info">
+          <p className="sv-display sv-hero-pc-name">LAIT DE CORPS</p>
+          <button
+            className="sv-hero-pc-link"
+            onClick={(e) => { e.stopPropagation(); setRoute({ page: 'catalog', category: 'lait' }); }}
+          >
+            Découvrir le produit →
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ===================================================
+   02 — SÉLECTIONNÉS AVEC EXIGENCE
+=================================================== */
+function Exigence() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const gsap = window.gsap;
+    const ST = window.ScrollTrigger;
+    if (!gsap || !ST) return;
+
+    const ctx = gsap.context(() => {
+      // Montée cinématique de toute la section à l'entrée
+      gsap.from(ref.current, {
+        y: 130, opacity: 0.35, duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: ref.current, start: 'top 92%' }
+      });
+
+      // Titre — apparition mot par mot
+      gsap.from('.sv-ex-word', {
+        opacity: 0, y: 80, duration: 1.2, stagger: 0.22, ease: 'power3.out',
+        scrollTrigger: { trigger: '.sv-ex-title-group', start: 'top 82%' }
+      });
+
+      // Produit — monte depuis le bas, incliné
+      gsap.from('.sv-ex-product', {
+        opacity: 0, y: 140, rotate: -28, duration: 1.6, ease: 'power3.out',
+        scrollTrigger: { trigger: '.sv-ex-title-group', start: 'top 78%' }
+      });
+
+      // Portraits — glissement après titre
+      gsap.from('.sv-ex-portrait-f', {
+        opacity: 0, x: -90, rotate: -8, duration: 1.3, ease: 'power3.out',
+        scrollTrigger: { trigger: '.sv-ex-portraits', start: 'top 88%' }
+      });
+      gsap.from('.sv-ex-portrait-h', {
+        opacity: 0, x: 90, rotate: 8, duration: 1.3, ease: 'power3.out',
+        scrollTrigger: { trigger: '.sv-ex-portraits', start: 'top 88%' }
+      });
+
+      // Cartes — montée forte et réelle au scroll (pas faible)
+      const section = ref.current;
+      gsap.utils.toArray('.sv-ex-card').forEach((card, i) => {
+        gsap.from(card, {
+          opacity: 0, y: 200, duration: 1, ease: 'power3.out',
+          delay: i * 0.12,
+          scrollTrigger: { trigger: '.sv-ex-cards', start: 'top 90%' }
+        });
+        gsap.to(card, {
+          y: -(120 + i * 40),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1 + i * 0.2
+          }
+        });
+      });
+    }, ref);
+
+    return () => ctx.revert();
+  }, []);
+
+  const cards = [
+    {
+      icon: '✦',
+      title: 'SOINS SÉLECTIONNÉS AVEC EXIGENCE',
+      text: "Chaque produit SkinVitalis est soigneusement choisi auprès de fournisseurs de confiance afin d'offrir qualité, sécurité et efficacité."
+    },
+    {
+      icon: '◈',
+      title: 'RÉVÉLEZ VOTRE ÉCLAT NATUREL',
+      text: 'Des soins conçus pour accompagner votre peau au quotidien et lui apporter douceur, hydratation et luminosité.'
+    },
+    {
+      icon: '❋',
+      title: 'UNE SÉLECTION INTERNATIONALE',
+      text: "Nos produits sont sélectionnés avec soin au Canada avant d'être proposés au Sénégal pour vous offrir le meilleur de la beauté moderne."
+    }
+  ];
+
+  return (
+    <section className="sv-exigence" ref={ref}>
+      <div className="sv-ex-inner">
+
+        {/* Colonne gauche : titre + produit incliné + portraits */}
+        <div className="sv-ex-content-col">
+          <div className="sv-ex-title-group">
+            <span className="sv-ex-word sv-ex-gold">SÉLECTIONNÉS</span>
+            <span className="sv-ex-word sv-ex-avec">avec</span>
+            <span className="sv-ex-word sv-ex-gold">EXIGENCE</span>
+          </div>
+
+          {/* Produit incliné — grand format, interposé */}
+          <div className="sv-ex-product">
+            <ImgFallback
+              src="assets/aveeno_fond_noir.webp"
+              alt="Aveeno Skin Relief"
+              className="sv-ex-product-img"
+              placeholder=""
+            />
+          </div>
+
+          {/* Portraits juste après le titre */}
+          <div className="sv-ex-portraits">
+            <ImgFallback
+              src="assets/portrait_femme_verte.webp"
+              alt="Portrait femme"
+              className="sv-ex-portrait-f"
+              placeholder=""
+            />
+            <ImgFallback
+              src="assets/portrait_homme_vert.webp"
+              alt="Portrait homme"
+              className="sv-ex-portrait-h"
+              placeholder=""
+            />
+          </div>
+        </div>
+
+        {/* Colonne droite : 3 cartes en haut */}
+        <div className="sv-ex-cards">
+          {cards.map((c, i) => (
+            <div key={i} className="sv-ex-card">
+              <div className="sv-ex-card-icon">{c.icon}</div>
+              <h3 className="sv-ex-card-title">{c.title}</h3>
+              <p className="sv-ex-card-text">{c.text}</p>
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+/* ===================================================
+   03 — LE RITUEL COMPLET (scroll horizontal verrouillé)
+=================================================== */
+function RituelComplet({ setRoute }) {
+  const sectionRef = useRef(null);
+  const trackRef = useRef(null);
+
+  const cats = [
+    {
+      id: 'collagenes', num: '01', name: 'COLLAGÈNES',
+      desc: "Boostez l'élasticité de votre peau et réduisez les signes du temps avec nos compléments collagène soigneusement sélectionnés.",
+      img: 'assets/native_fond_noir.webp', ph: 'Collagen30'
+    },
+    {
+      id: 'lait', num: '02', name: 'LAIT DE CORPS',
+      desc: 'Une hydratation profonde et durable pour une peau douce, nourrie et lumineuse au quotidien.',
+      img: 'assets/aveeno_fond_noir.webp', ph: 'Aveeno'
+    },
+    {
+      id: 'gels', num: '03', name: 'SOINS & NETTOYANTS',
+      desc: 'Des formules purifiantes et enveloppantes pour transformer chaque soin en moment de bien-être intense.',
+      img: 'assets/olay_fond_noir.webp', ph: 'Olay'
+    },
+    {
+      id: 'parfums', num: '04', name: 'PARFUMS & DÉODORANTS',
+      desc: 'Une fraîcheur longue durée sans compromis, avec des formules respectueuses de votre peau.',
+      img: 'assets/collagen30_sansfond.webp', ph: 'Native'
+    },
+    {
+      id: 'makeup', num: '05', name: 'MAKEUP',
+      desc: 'Teint, contour, regard et lèvres : une sélection de maquillage pour révéler votre beauté au quotidien.',
+      img: 'assets/makeup8_cadre.webp', ph: 'Makeup'
+    }
+  ];
+
+  useEffect(() => {
+    const gsap = window.gsap;
+    const ST = window.ScrollTrigger;
+    if (!gsap || !ST) return;
+
+    const ctx = gsap.context(() => {
+      // Eyebrow lettre par lettre
+      const eyebrow = sectionRef.current.querySelector('.sv-rituel-eyebrow');
+      if (eyebrow) {
+        const letters = eyebrow.textContent.split('');
+        eyebrow.innerHTML = letters.map(l => `<span style="display:inline-block;opacity:0;transform:translateY(16px)">${l === ' ' ? '&nbsp;' : l}</span>`).join('');
+        gsap.to(eyebrow.querySelectorAll('span'), {
+          opacity: 1, y: 0, duration: 0.035, stagger: 0.035, ease: 'power2.out',
+          scrollTrigger: { trigger: eyebrow, start: 'top 90%' }
+        });
+      }
+
+      // Titre "LE RITUEL" mot par mot (slide up depuis masque)
+      gsap.utils.toArray('.sv-rituel-tw').forEach((el, i) => {
+        const wrapper = document.createElement('span');
+        wrapper.style.cssText = 'display:inline-block;overflow:hidden;vertical-align:bottom';
+        el.parentNode.insertBefore(wrapper, el);
+        wrapper.appendChild(el);
+        gsap.from(el, {
+          y: '105%', duration: 0.75, delay: i * 0.15, ease: 'power3.out',
+          scrollTrigger: { trigger: sectionRef.current.querySelector('.sv-rituel-header'), start: 'top 88%' }
+        });
+      });
+
+      // Sous-titre mot par mot
+      const lead = sectionRef.current.querySelector('.sv-rituel-lead');
+      if (lead) {
+        const words = lead.textContent.split(' ');
+        lead.innerHTML = words.map(w => `<span style="display:inline-block;opacity:0;transform:translateY(12px);margin-right:0.25em">${w}</span>`).join('');
+        gsap.to(lead.querySelectorAll('span'), {
+          opacity: 1, y: 0, duration: 0.5, stagger: 0.045, ease: 'power2.out',
+          scrollTrigger: { trigger: lead, start: 'top 90%' }
+        });
+      }
+
+      // Scroll horizontal — pause d'un viewport complet avant de bouger les cartes
+      const track = trackRef.current;
+      if (!track) return;
+
+      const section = sectionRef.current;
+      const getScrollDist = () => track.scrollWidth - section.offsetWidth;
+      const pausePx = window.innerHeight;
+
+      // Sur téléphone on n'épingle pas la section.
+      // Épingler pendant que la barre d'adresse du navigateur mobile
+      // se rétracte change la hauteur de la fenêtre en plein défilement :
+      // ScrollTrigger recalcule et la page saute. On laisse plutôt le
+      // doigt faire glisser la rangée, ce que le tactile fait déjà bien.
+      const tactile = window.matchMedia('(hover: none), (pointer: coarse)').matches
+        || window.innerWidth < 900;
+
+      if (tactile) {
+        track.style.overflowX = 'auto';
+        track.style.scrollSnapType = 'x proximity';
+        track.style.webkitOverflowScrolling = 'touch';
+        gsap.set(track, { x: 0, clearProps: 'transform' });
+      } else {
+        ST.create({
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${pausePx + getScrollDist()}`,
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate(self) {
+            const pauseRatio = pausePx / (pausePx + getScrollDist());
+            // Aucun mouvement pendant la phase pause
+            const moveProgress = Math.max(0, (self.progress - pauseRatio) / (1 - pauseRatio));
+            gsap.set(track, { x: -getScrollDist() * moveProgress });
+          }
+        });
+      }
+
+      // Entrée des cartes staggered
+      gsap.utils.toArray('.sv-rituel-card').forEach((card, i) => {
+        gsap.from(card, {
+          opacity: 0, x: 80, duration: 0.8, ease: 'power2.out',
+          delay: i * 0.08,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 90%',
+            toggleActions: 'play none none none'
+          }
+        });
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section className="sv-rituel" ref={sectionRef}>
+      <div className="sv-rituel-header">
+        <p className="sv-eyebrow sv-italic sv-rituel-eyebrow">— Cinq univers —</p>
+        <h2 className="sv-rituel-title">
+          <span className="sv-rituel-tw sv-display sv-rituel-word">LE RITUEL</span>
+          <span className="sv-rituel-tw sv-italic sv-rituel-italic"> COMPLET</span>
         </h2>
-        <p className="sv-italic sv-philo-text">
-          Nous croyons que la peau ne se classe pas. Qu'elle ne se range ni dans une case,
-          ni dans un rayon. Chaque formulation SkinVitalys est pensée pour l'humain — homme
-          ou femme — pour son grain, sa texture, son histoire.
+        <p className="sv-italic sv-rituel-lead">
+          De l'éclat du visage à la lumière du cheveu — une même obsession du geste.
         </p>
       </div>
 
-      <div className="sv-philo-pillars">
-        {[
-          { n: "01", t: "FORMULÉ EN FRANCE", s: "Laboratoires de Provence — concentrations cliniques." },
-          { n: "02", t: "MIXTE PAR DESIGN", s: "Une seule formule, deux peaux, un même rituel." },
-          { n: "03", t: "INGRÉDIENTS RARES", s: "Collagène marin, huiles d'Argan, vétiver d'Haïti." },
-          { n: "04", t: "GESTE LENT", s: "Le soin est un temps. Nous le respectons." }
-        ].map((p) => (
-          <div key={p.n} className="sv-pillar">
-            <span className="sv-pillar-num">{p.n}</span>
-            <h4 className="sv-display">{p.t}</h4>
-            <p className="sv-italic sv-soft">{p.s}</p>
+      <div className="sv-rituel-track" ref={trackRef}>
+        {cats.map((cat) => (
+          <div
+            key={cat.id}
+            className="sv-rituel-card"
+            onClick={() => !cat.soon && setRoute({ page: 'catalog', category: cat.id })}
+            style={{ cursor: cat.soon ? 'default' : 'pointer' }}
+          >
+            {!cat.soon && (
+              <button
+                className="sv-rituel-card-cart"
+                aria-label="Voir le produit"
+                onClick={(e) => { e.stopPropagation(); setRoute({ page: 'catalog', category: cat.id }); }}
+              >
+                <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
+                  <path d="M2 5 L4 5 L6 13 L15 13 L17 7 L5 7" stroke="currentColor" strokeWidth="1.3" fill="none" />
+                  <circle cx="7" cy="16" r="1" fill="currentColor" />
+                  <circle cx="13" cy="16" r="1" fill="currentColor" />
+                </svg>
+              </button>
+            )}
+            <div className="sv-rituel-card-img-wrap">
+              {cat.img ? (
+                <ImgFallback
+                  src={cat.img}
+                  alt={cat.name}
+                  className="sv-rituel-card-img"
+                  placeholder={cat.ph}
+                />
+              ) : (
+                <div className="sv-rituel-soon-ph">
+                  <span style={{ fontSize: 48, opacity: 0.18, color: '#1A1A1A' }}>✦</span>
+                </div>
+              )}
+              {cat.soon && (
+                <div className="sv-soon-badge">Bientôt disponible</div>
+              )}
+            </div>
+            <div className="sv-rituel-card-meta">
+              <span className="sv-rituel-num sv-italic">{cat.num}</span>
+              <h3 className="sv-display sv-rituel-card-name">{cat.name}</h3>
+              <p className="sv-italic sv-rituel-card-desc">{cat.desc}</p>
+              {!cat.soon && (
+                <span className="sv-rituel-cta">→ Découvrir</span>
+              )}
+            </div>
           </div>
         ))}
       </div>
@@ -176,6 +472,433 @@ function PhilosophyStrip() {
   );
 }
 
-window.Hero = Hero;
-window.CategoryIndex = CategoryIndex;
-window.PhilosophyStrip = PhilosophyStrip;
+/* ===================================================
+   04 — NOS PRODUITS VEDETTES
+=================================================== */
+function NosProduits({ setRoute }) {
+  const ref = useRef(null);
+
+  const prods = [
+    {
+      id: 'np1',
+      name: 'Collagen30 with Biotin',
+      sub: 'Webber Naturals',
+      price: '25 000 FCFA',
+      img: 'assets/native_cucumber_sansfond.webp',
+      cat: 'collagenes'
+    },
+    {
+      id: 'np2',
+      name: 'Aveeno Skin Relief Moisturizing Lotion',
+      sub: '',
+      price: '5 000 FCFA',
+      img: 'assets/native_vanilla_sansfond.webp',
+      cat: 'lait'
+    },
+    {
+      id: 'np3',
+      name: 'Native Déodorant Vanilla & Sandalwood',
+      sub: '',
+      price: '7 000 FCFA',
+      img: 'assets/aveeno_sansfond.webp',
+      cat: 'parfums'
+    },
+    {
+      id: 'np4',
+      name: 'Native Déodorant Cucumber & Mint',
+      sub: '',
+      price: '7 000 FCFA',
+      img: 'assets/collagen30_sansfond.webp',
+      cat: 'parfums'
+    }
+  ];
+
+  useEffect(() => {
+    const gsap = window.gsap;
+    const ST = window.ScrollTrigger;
+    if (!gsap || !ST) return;
+
+    const ctx = gsap.context(() => {
+      // Montée cinématique de toute la section à l'entrée
+      gsap.from(ref.current, {
+        y: 130, opacity: 0.35, duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: ref.current, start: 'top 92%' }
+      });
+
+      // Eyebrow lettre par lettre
+      const eyebrow = ref.current.querySelector('.sv-produits-eyebrow');
+      if (eyebrow) {
+        const letters = eyebrow.textContent.split('');
+        eyebrow.innerHTML = letters.map(l => `<span style="display:inline-block;opacity:0;transform:translateY(20px)">${l === ' ' ? '&nbsp;' : l}</span>`).join('');
+        gsap.to(eyebrow.querySelectorAll('span'), {
+          opacity: 1, y: 0, duration: 0.04, stagger: 0.04, ease: 'power2.out',
+          scrollTrigger: { trigger: eyebrow, start: 'top 88%' }
+        });
+      }
+
+      // Titre mot par mot
+      const title = ref.current.querySelector('.sv-produits-title');
+      if (title) {
+        const words = title.textContent.split(' ');
+        title.innerHTML = words.map(w => `<span style="display:inline-block;overflow:hidden;margin-right:0.18em"><span style="display:inline-block;transform:translateY(110%)">${w}</span></span>`).join('');
+        gsap.to(title.querySelectorAll('span > span'), {
+          y: '0%', duration: 0.7, stagger: 0.12, ease: 'power3.out',
+          scrollTrigger: { trigger: title, start: 'top 88%' }
+        });
+      }
+
+      // Cartes — apparaissent une par une, montée + fondu
+      gsap.fromTo('.sv-prod-card',
+        { opacity: 0, yPercent: 14, scale: 0.94 },
+        {
+          opacity: 1, yPercent: 0, scale: 1,
+          duration: 0.7, stagger: 0.13, ease: 'power3.out',
+          scrollTrigger: { trigger: '.sv-produits-grid', start: 'top 82%' }
+        }
+      );
+
+      // Parallaxe au scroll — chaque carte monte à une vitesse différente
+      // (comme la référence : cartes décalées qui s'élèvent en scrollant)
+      const speeds = [-70, -180, -110, -230];
+      gsap.utils.toArray('.sv-prod-card').forEach((card, i) => {
+        gsap.to(card, {
+          y: speeds[i % speeds.length],
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.sv-produits-grid',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.2
+          }
+        });
+      });
+
+      // Hover dynamique (scale uniquement — le y est géré par la parallaxe)
+      gsap.utils.toArray('.sv-prod-card').forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          gsap.to(card, { scale: 1.03, duration: 0.3, ease: 'power2.out' });
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { scale: 1, duration: 0.4, ease: 'power2.inOut' });
+        });
+      });
+    }, ref);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section className="sv-produits" ref={ref}>
+      <div className="sv-produits-header">
+        <p className="sv-italic sv-produits-eyebrow">Découvrez</p>
+        <h2 className="sv-display sv-produits-title">NOS PRODUITS</h2>
+      </div>
+      <div className="sv-produits-grid">
+        {prods.map((p) => (
+          <div key={p.id} className="sv-prod-card" onClick={() => setRoute({ page: 'catalog', category: p.cat })}>
+            <button className="sv-prod-cart-icon" aria-label="Ajouter au panier"
+              onClick={(e) => { e.stopPropagation(); setRoute({ page: 'catalog', category: p.cat }); }}>
+              <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
+                <path d="M2 5 L4 5 L6 13 L15 13 L17 7 L5 7" stroke="currentColor" strokeWidth="1.3" fill="none"/>
+                <circle cx="7" cy="16" r="1" fill="currentColor"/>
+                <circle cx="13" cy="16" r="1" fill="currentColor"/>
+              </svg>
+            </button>
+            <div className="sv-prod-img-wrap">
+              <ImgFallback
+                src={p.img}
+                alt={p.name}
+                className="sv-prod-img"
+                placeholder={p.name}
+              />
+            </div>
+            <div className="sv-prod-meta">
+              <h3 className="sv-prod-name">{p.name}</h3>
+              {p.sub && <p className="sv-italic sv-prod-sub">{p.sub}</p>}
+              <p className="sv-prod-price">{p.price}</p>
+              <button
+                className="sv-btn-add-cart"
+                onClick={(e) => { e.stopPropagation(); setRoute({ page: 'catalog', category: p.cat }); }}
+              >
+                Ajouter au panier
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ===================================================
+   FOOTER — deux parties
+=================================================== */
+function Footer({ setRoute }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const gsap = window.gsap;
+    const ST = window.ScrollTrigger;
+    if (!gsap || !ST) return;
+    const ctx = gsap.context(() => {
+      // La carte monte devant l'image de fond
+      gsap.from('.sv-footer-card', {
+        opacity: 0, y: 90, duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: ref.current, start: 'top 75%' }
+      });
+      // Portraits dispersés — arrivent en léger décalé
+      gsap.from('.sv-footer-portrait', {
+        opacity: 0, y: 50, scale: 0.9, duration: 1, stagger: 0.2, ease: 'power3.out',
+        scrollTrigger: { trigger: ref.current, start: 'top 70%' }
+      });
+      // Parallaxe douce sur l'image de fond
+      gsap.to('.sv-footer-bg-img', {
+        yPercent: 12, ease: 'none',
+        scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom bottom', scrub: 1.2 }
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
+  const links = [
+    { id: 'collagenes', label: 'Collagènes' },
+    { id: 'lait', label: 'Lait de Corps' },
+    { id: 'gels', label: 'Soins & Nettoyants' },
+    { id: 'parfums', label: 'Parfums & Déodorants' },
+    { id: 'makeup', label: 'Makeup' }
+  ];
+
+  return (
+    <footer className="sv-footer" ref={ref}>
+      {/* Image de fond pleine section — groupe de produits */}
+      <div className="sv-footer-bg">
+        <ImgFallback
+          src="assets/footer_produits_bg.png.webp"
+          alt="Groupe de produits SkinVitalis"
+          className="sv-footer-bg-img"
+          placeholder=""
+        />
+        <div className="sv-footer-bg-overlay" />
+      </div>
+
+      {/* Portraits dispersés autour de la carte */}
+      <ImgFallback
+        src="assets/footer_femme_gelum.webp"
+        alt="Portrait femme Gélum"
+        className="sv-footer-portrait sv-fp-top-right"
+        placeholder=""
+      />
+      <ImgFallback
+        src="assets/footer_homme_gelum.webp"
+        alt="Portrait homme Gélum"
+        className="sv-footer-portrait sv-fp-bottom-left"
+        placeholder=""
+      />
+
+      {/* Carte flottante devant l'image */}
+      <div className="sv-footer-card">
+        <div className="sv-footer-card-inner">
+          {/* Colonne gauche — liens rapides */}
+          <div className="sv-footer-card-left">
+            <p className="sv-footer-col-title">Liens rapides</p>
+            <nav className="sv-footer-links" aria-label="Navigation rapide">
+              {links.map((l) => (
+                <button
+                  key={l.id}
+                  className="sv-footer-link sv-italic"
+                  onClick={() => setRoute({ page: 'catalog', category: l.id })}
+                >
+                  {l.label}
+                </button>
+              ))}
+              {/* La page Philosophie est retirée en attendant sa refonte. */}
+            </nav>
+          </div>
+
+          {/* Colonne droite — wordmark géant rose */}
+          <div className="sv-footer-card-right">
+            <h2 className="sv-footer-big">SkinVitalis</h2>
+            <p className="sv-italic sv-footer-sub">Pour Homme &amp; Femme</p>
+          </div>
+        </div>
+
+        {/* Réseaux sociaux — liens officiels de la marque.
+            target=_blank pour ne pas faire quitter la boutique ;
+            rel=noopener par sécurité sur les liens externes. */}
+        <div className="sv-footer-socials">
+          <a href="https://www.instagram.com/skinvitalis_" className="sv-social"
+             target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <rect x="2" y="2" width="20" height="20" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none" />
+            </svg>
+            <span>@skinvitalis_</span>
+          </a>
+
+          <a href="https://vm.tiktok.com/ZMAkwDhLV/" className="sv-social"
+             target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.02a8.19 8.19 0 0 0 4.79 1.53V7.12a4.85 4.85 0 0 1-1.02-.43z" />
+            </svg>
+            <span>TikTok</span>
+          </a>
+
+          <a href="https://snapchat.com/t/PwALwTIa" className="sv-social"
+             target="_blank" rel="noopener noreferrer" aria-label="Snapchat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2c2.7 0 4.6 2 4.7 4.7v1.8c.5.2 1-.2 1.5-.2.4 0 .8.3.8.7 0 .6-.9.8-1.5 1.1-.4.2-.7.3-.7.6 0 .8 2 3.2 3.8 3.6.3.1.5.3.5.6 0 .7-1.5 1-2.1 1.1-.2.4-.1 1.2-.6 1.2-.6 0-1.2-.2-1.9-.2-1.2 0-1.7.3-2.5 1-.7.6-1.4 1-2.5 1s-1.8-.4-2.5-1c-.8-.7-1.3-1-2.5-1-.7 0-1.3.2-1.9.2-.5 0-.4-.8-.6-1.2-.6-.1-2.1-.4-2.1-1.1 0-.3.2-.5.5-.6 1.8-.4 3.8-2.8 3.8-3.6 0-.3-.3-.4-.7-.6-.6-.3-1.5-.5-1.5-1.1 0-.4.4-.7.8-.7.5 0 1 .4 1.5.2V6.7C7.4 4 9.3 2 12 2z" />
+            </svg>
+            <span>Snapchat</span>
+          </a>
+
+          <a href="https://whatsapp.com/channel/0029VbBEXpJ2P59k1EG6LT21" className="sv-social"
+             target="_blank" rel="noopener noreferrer" aria-label="Chaîne WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <path d="M3 21l1.65-3.8A9 9 0 1 1 8.2 20.35L3 21" />
+              <path d="M9.1 9.1c-.2.5-.4 1.3.2 2.1.5.7 1.5 2 2.7 2.7 1 .6 2 .5 2.6.2l1-1.1c.2-.2.2-.6-.1-.8l-1.4-1c-.2-.1-.5-.1-.7.1l-.4.5c-.2.2-.5.2-.7.1-.5-.3-1.5-1-2-2.2-.1-.2 0-.5.2-.7l.5-.4c.2-.2.3-.5.1-.7l-1-1.4c-.2-.3-.6-.3-.8-.1L9.1 9.1z" />
+            </svg>
+            <span>Notre chaîne</span>
+          </a>
+
+          <a href="https://chat.whatsapp.com/LQLBSLjjgoi8VnhD5Gmugz?mode=gi_t" className="sv-social"
+             target="_blank" rel="noopener noreferrer" aria-label="Groupe WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <circle cx="9" cy="8" r="3" />
+              <circle cx="16.5" cy="9.5" r="2.3" />
+              <path d="M3 19c0-2.8 2.7-4.5 6-4.5s6 1.7 6 4.5" />
+              <path d="M16.5 14c2.5 0 4.5 1.4 4.5 3.6" />
+            </svg>
+            <span>Notre groupe</span>
+          </a>
+        </div>
+
+        {/* Copyright */}
+        <p className="sv-footer-copy sv-italic">
+          © 2026 SkinVitalis — Tous droits réservés
+        </p>
+      </div>{/* /sv-footer-card */}
+    </footer>
+  );
+}
+
+/* === Exports === */
+/* ===================================================
+   05 — BENTO GALLERY
+=================================================== */
+function BentoGallery() {
+  const ref = useRef(null);
+
+  const cells = [
+    { video: 'assets/bento_video_olay.mp4',   poster: 'assets/bento_olay.png.webp',    cls: 'sv-bento-c1', alt: 'Olay Super Serum' },   // vidéo verticale — coin haut-gauche
+    { img: 'assets/bento_beauté.png.webp',   cls: 'sv-bento-c2', alt: 'La beauté' },                  // horizontal large
+    { img: 'assets/bento_native_2.png.webp',cls: 'sv-bento-c3', alt: 'Native fraîcheur' },           // horizontal
+    { img: 'assets/bento_canada.png.webp',   cls: 'sv-bento-c4', alt: 'Le meilleur du Canada' },      // horizontal
+    { img: 'assets/bento_soin.png.webp',     cls: 'sv-bento-c5', alt: 'Des soins' },                  // horizontal large
+    { img: 'assets/bento_native_3.png.webp',cls: 'sv-bento-c6', alt: 'Native lifestyle' },           // horizontal large
+    { video: 'assets/bento_video_native.mp4', poster: 'assets/bento_native_1.png.webp',cls: 'sv-bento-c7', alt: 'Native Cucumber & Mint' }, // vidéo verticale — coin bas-droite
+  ];
+
+  useEffect(() => {
+    const gsap = window.gsap;
+    const ST = window.ScrollTrigger;
+    if (!gsap || !ST) return;
+
+    const ctx = gsap.context(() => {
+      // Montée cinématique de toute la section à l'entrée
+      gsap.from(ref.current, {
+        y: 130, opacity: 0.35, duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: ref.current, start: 'top 92%' }
+      });
+
+      // Titre d'intro
+      gsap.from('.sv-bento-label span', {
+        y: '110%', duration: 0.8, stagger: 0.12, ease: 'power3.out',
+        scrollTrigger: { trigger: '.sv-bento-label', start: 'top 90%' }
+      });
+
+      // Cellules apparaissent une par une — depuis des positions éparpillées
+      const origins = [
+        { x: -80, y: -60 }, { x: 60, y: -40 }, { x: 80, y: -60 },
+        { x: -60, y: 40 },  { x: 80, y: 40 },
+        { x: -80, y: 60 },  { x: 60, y: 60 },
+      ];
+      gsap.utils.toArray('.sv-bento-cell').forEach((cell, i) => {
+        gsap.from(cell, {
+          opacity: 0,
+          x: origins[i].x,
+          y: origins[i].y,
+          scale: 0.82,
+          duration: 0.9,
+          delay: i * 0.1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: ref.current, start: 'top 78%' }
+        });
+      });
+
+      // Parallaxe légère au scroll — chaque cellule à vitesse différente
+      gsap.utils.toArray('.sv-bento-cell').forEach((cell, i) => {
+        const speed = (i % 3 === 0 ? -18 : i % 3 === 1 ? -10 : -24);
+        gsap.to(cell, {
+          y: speed,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: ref.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.5
+          }
+        });
+      });
+
+      // Hover — scale + luminosité + ombre
+      gsap.utils.toArray('.sv-bento-cell').forEach((cell) => {
+        cell.addEventListener('mouseenter', () => {
+          gsap.to(cell, { scale: 1.04, filter: 'brightness(1.12)', duration: 0.35, ease: 'power2.out' });
+        });
+        cell.addEventListener('mouseleave', () => {
+          gsap.to(cell, { scale: 1, filter: 'brightness(1)', duration: 0.45, ease: 'power2.inOut' });
+        });
+      });
+    }, ref);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section className="sv-bento" ref={ref}>
+      <div className="sv-bento-label">
+        <span>NOTRE</span> <span className="sv-bento-label-italic">univers</span>
+      </div>
+      <div className="sv-bento-grid">
+        {cells.map((c, i) => (
+          <div key={i} className={`sv-bento-cell ${c.cls}`}>
+            {c.video ? (
+              <video
+                src={c.video}
+                poster={c.poster}
+                className="sv-bento-img"
+                autoPlay muted loop playsInline
+                aria-label={c.alt}
+              />
+            ) : (
+              <img src={c.img} alt={c.alt} className="sv-bento-img" loading="lazy" />
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+window.ImgFallback    = ImgFallback;
+window.Hero           = Hero;
+window.Exigence       = Exigence;
+window.RituelComplet  = RituelComplet;
+window.NosProduits    = NosProduits;
+window.BentoGallery   = BentoGallery;
+window.Footer         = Footer;
+
+/* === Rétrocompatibilité (encore utilisé par Catalog) === */
+window.CategoryIndex  = function() { return null; };
+window.PhilosophyStrip = function() { return null; };

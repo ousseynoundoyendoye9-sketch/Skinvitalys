@@ -8,7 +8,7 @@ function Inspiration() {
       titleDisplay: "UNE NOUVELLE",
       titleItalic: "philosophie",
       titleDisplay2: "DU SOIN.",
-      body: "SkinVitalys est née d'une conviction simple : le soin n'a pas de genre. Chaque formule est pensée pour s'adapter — à la peau qui rase, à celle qui se maquille, à celle qui vit, simplement. Sélectionnés au Canada, nos produits sont disponibles au Sénégal pour une clientèle exigeante.",
+      body: "SkinVitalis est née d'une conviction simple : le soin n'a pas de genre. Chaque formule est pensée pour s'adapter — à la peau qui rase, à celle qui se maquille, à celle qui vit, simplement. Sélectionnés au Canada, nos produits sont disponibles au Sénégal pour une clientèle exigeante.",
       align: "left",
       bg: "#F5F0EE",
       textColor: "#0A0A0A",
@@ -144,7 +144,7 @@ function Inspiration() {
             <span className="sv-display" style={{ color: "#E8A4B0" }}>SÉNÉGAL.</span>
           </h2>
           <p className="sv-italic" style={{ color: "rgba(245,240,238,0.7)", maxWidth: 560, margin: "24px auto 0", lineHeight: 1.8 }}>
-            Chaque produit SkinVitalys est soigneusement sélectionné au Canada pour sa formulation premium
+            Chaque produit SkinVitalis est soigneusement sélectionné au Canada pour sa formulation premium
             et son efficacité prouvée. Il est ensuite acheminé et commercialisé au Sénégal, pour une clientèle
             qui exige le meilleur — sans compromis sur la qualité.
           </p>
@@ -169,117 +169,10 @@ function Inspiration() {
           La peau garde la mémoire de tout. Du soleil. Du vent.
           Du soin que l'on porte — ou que l'on oublie.
         </blockquote>
-        <p className="sv-quote-attr sv-italic sv-soft">— Fondatrice, SkinVitalys</p>
+        <p className="sv-quote-attr sv-italic sv-soft">— Fondatrice, SkinVitalis</p>
       </div>
     </section>
   );
 }
 
-/* ═══════════════════ FOOTER ═══════════════════ */
-function Footer({ setRoute }) {
-  const items = [
-    { id: "collagenes", label: "Collagènes" },
-    { id: "lait",       label: "Lait de Corps" },
-    { id: "gels",       label: "Gels de Douche" },
-    { id: "parfums",    label: "Parfums & Déodorants" },
-    { id: "huiles",     label: "Huiles & Cheveux" },
-  ];
-
-  return (
-    <footer className="sv-footer" data-screen-label="Footer">
-      <div className="sv-footer-top">
-        <div className="sv-footer-brand">
-          <h2 className="sv-display sv-footer-logo">
-            SKIN<span className="sv-rose">VITALYS</span>
-          </h2>
-          <p className="sv-italic sv-soft sv-footer-tagline">
-            Soin du Corps · Cheveux · Visage
-          </p>
-          <p className="sv-italic sv-rose-bold sv-footer-tagline" style={{ marginTop: 4 }}>
-            Pour Homme &amp; Femme.
-          </p>
-          <p className="sv-italic" style={{ color: "rgba(245,240,238,0.4)", fontSize: 12, marginTop: 12 }}>
-            Sélection Canada · Marché Sénégal
-          </p>
-        </div>
-
-        <div className="sv-footer-cols">
-          <div className="sv-footer-col">
-            <h4 className="sv-eyebrow">COLLECTIONS</h4>
-            <ul>
-              {items.map(it => (
-                <li key={it.id}>
-                  <button onClick={() => setRoute({ page: "catalog", category: it.id })}>{it.label}</button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="sv-footer-col">
-            <h4 className="sv-eyebrow">LA MAISON</h4>
-            <ul>
-              <li><button onClick={() => setRoute({ page: "inspiration" })}>Notre Philosophie</button></li>
-              <li><button>Nos Engagements</button></li>
-              <li><button>Sourcing Canada</button></li>
-              <li><button>Presse</button></li>
-            </ul>
-          </div>
-          <div className="sv-footer-col">
-            <h4 className="sv-eyebrow">SERVICE CLIENT</h4>
-            <ul>
-              <li><button>Conseil personnalisé</button></li>
-              <li><button>Livraison au Sénégal</button></li>
-              <li><button>Retours & Échanges</button></li>
-              <li><button>Nous contacter</button></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="sv-footer-news">
-          <h4 className="sv-eyebrow">RESTONS LIÉS</h4>
-          <p className="sv-italic sv-soft">
-            Recevez nos nouveautés, rituels saisonniers et offres exclusives pour le Sénégal.
-          </p>
-          <form className="sv-news-form" onSubmit={e => e.preventDefault()}>
-            <input type="email" placeholder="votre.adresse@email.com" />
-            <button type="submit">→</button>
-          </form>
-          <div className="sv-socials">
-            <span className="sv-italic sv-soft">Suivre : </span>
-            <a>Instagram</a>
-            <span className="sv-soft">·</span>
-            <a>Facebook</a>
-            <span className="sv-soft">·</span>
-            <a>TikTok</a>
-            <span className="sv-soft">·</span>
-            <a>WhatsApp</a>
-          </div>
-        </div>
-      </div>
-
-      <div className="sv-footer-marquee">
-        <div className="sv-footer-marquee-track sv-display">
-          <span>SKINVITALYS</span><span className="sv-rose">·</span>
-          <span>CANADA</span><span className="sv-rose">·</span>
-          <span>SÉNÉGAL</span><span className="sv-rose">·</span>
-          <span>SKINVITALYS</span><span className="sv-rose">·</span>
-          <span>CANADA</span><span className="sv-rose">·</span>
-          <span>SÉNÉGAL</span><span className="sv-rose">·</span>
-        </div>
-      </div>
-
-      <div className="sv-footer-base">
-        <p className="sv-italic sv-soft">© MMXXVI · SkinVitalys · Sélection Canada pour le Sénégal</p>
-        <ul className="sv-footer-legal">
-          <li><a>Mentions légales</a></li>
-          <li><a>CGV</a></li>
-          <li><a>Confidentialité</a></li>
-          <li><a>Cookies</a></li>
-        </ul>
-        <p className="sv-italic sv-soft">Dakar, Sénégal</p>
-      </div>
-    </footer>
-  );
-}
-
 window.Inspiration = Inspiration;
-window.Footer = Footer;

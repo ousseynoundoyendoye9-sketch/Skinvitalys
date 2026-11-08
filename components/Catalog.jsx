@@ -277,7 +277,7 @@ function Catalog({ category, onAddToCart, setRoute }) {
 }
 
 function CategoryHop({ currentId, setRoute }) {
-  const ids  = ["collagenes", "lait", "gels", "parfums", "huiles"];
+  const ids  = ["collagenes", "lait", "gels", "parfums", "makeup"];
   const idx  = ids.indexOf(currentId);
   const next = ids[(idx + 1) % ids.length];
   const prev = ids[(idx - 1 + ids.length) % ids.length];

@@ -1,0 +1,5 @@
+# Fichiers locaux de l'outil Netlify (identifiant du site, cache)
+.netlify/
+# Réglages locaux de Claude Code
+.claude/
+node_modules/

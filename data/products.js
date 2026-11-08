@@ -73,23 +73,14 @@ window.SKINVITALYS_DATA = {
         { id: "p6", name: "Parfum Solide Oud Précieux", subtitle: "Concentration intense · 10g", price: 34000 }
       ]
     },
-    huiles: {
-      id: "huiles",
-      name: "Huiles & Cheveux",
-      tagline: "L'ambre précieux — chevelure & corps lumineux",
-      description: "Des huiles précieuses et soins capillaires alchimiques, pensés pour habiller la chevelure d'une lumière dorée et nourrir le corps en profondeur. Sourcing premium Canada.",
+    // La page Makeup a son propre composant (components/Makeup.jsx) :
+    // cette entrée ne sert qu'aux liens entre catégories.
+    makeup: {
+      id: "makeup",
+      name: "Makeup",
       accent: "#C97D5C",
       accentSoft: "#E5B294",
-      mood: "amber",
-      hero: "La chevelure, un bijou d'ambre.",
-      products: [
-        { id: "h1", name: "Huile Précieuse Cheveux", subtitle: "Argan & camélia · 100ml", price: 29500, badge: "Icône" },
-        { id: "h2", name: "Shampoing Réparateur Or", subtitle: "Cheveux secs & abîmés · 250ml", price: 19500 },
-        { id: "h3", name: "Sérum Capillaire Lumière", subtitle: "Brillance miroir · 50ml", price: 26000 },
-        { id: "h4", name: "Masque Restructurant", subtitle: "Cure profonde · 200ml", price: 22500 },
-        { id: "h5", name: "Huile Sèche Multi-Usages", subtitle: "Corps, cheveux, ongles · 100ml", price: 23500 },
-        { id: "h6", name: "Élixir Soyeux Brillance", subtitle: "Pré-shampoing intense · 75ml", price: 31000, badge: "Nouveau" }
-      ]
+      products: []
     }
   }
 };

@@ -1,0 +1,5 @@
+# Le site est déjà prêt (le JSX est compilé dans js/ par « node build.js ») :
+# Netlify n'a rien à construire, il publie le dossier tel quel.
+[build]
+  publish = "."
+  functions = "netlify/functions"
