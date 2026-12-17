@@ -104,7 +104,7 @@ const PARFUM_CONFIG = {
     mot: "PARFUMS & DÉODORANTS",
     sousTitre:
       "Découvrez notre sélection de parfums et déodorants conçus pour vous offrir une fraîcheur durable et une élégance au quotidien.",
-    imageMain: "main_parfum_final.webp",
+    imageMain: "main_parfum_final_2.webp",
   },
   produits: {
     produits: PARFUM_PRODUITS,
@@ -124,8 +124,8 @@ const PARFUM_CONFIG = {
   },
 };
 
-function ParfumsDeodorants({ setRoute, onAddToCart }) {
-  return <Collagenes setRoute={setRoute} onAddToCart={onAddToCart} config={PARFUM_CONFIG} />;
+function ParfumsDeodorants(props) {
+  return <Collagenes {...props} config={PARFUM_CONFIG} />;
 }
 
 window.ParfumsDeodorants = ParfumsDeodorants;

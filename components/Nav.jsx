@@ -33,7 +33,39 @@ function svPrix(n) {
 function Nav({ route, setRoute, cart, setCart, scrolled }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [client, setClient] = useState({ nom: "", tel: "", adresse: "" });
+  const [compteOuvert, setCompteOuvert] = useState(false);
+  const [rechercheOuverte, setRechercheOuverte] = useState(false);
+  const champRecherche = React.useRef(null);
+
+  // ── Compte client ────────────────────────────────────────────────
+  // Obligatoire pour commander. Il pré-remplit les coordonnées, qui
+  // restent modifiables pour une livraison ailleurs.
+  const [compte, setCompteEtat] = useState(lireCompte);
+  const coordonnees = (c) => ({
+    nom: c ? c.nom : "", tel: c ? c.tel : "", adresse: c ? c.adresse || "" : "",
+  });
+  const [client, setClient] = useState(() => coordonnees(compte));
+  const setCompte = (c) => {
+    garderCompte(c);
+    setCompteEtat(c);
+    setClient(coordonnees(c));
+  };
+
+  // Le serveur refuse la session si le compte a été supprimé ou si elle a
+  // expiré. Une panne de réseau, elle, ne déconnecte personne.
+  useEffect(() => {
+    if (!compte) return;
+    appelComptes({ action: "moi", jeton: compte.jeton })
+      .then((r) => { if (r.statut === 401) setCompte(null); })
+      .catch(() => {});
+  }, []);
+
+  // flushSync : le champ doit exister au moment du focus, sinon iPhone
+  // n'ouvre pas le clavier (il n'accepte le focus que pendant l'appui).
+  const ouvrirRecherche = () => {
+    ReactDOM.flushSync(() => setRechercheOuverte(true));
+    if (champRecherche.current) champRecherche.current.focus();
+  };
   const [erreur, setErreur] = useState("");
 
   // Après le départ vers Wave, le panier laisse place à un écran de suivi :
@@ -65,6 +97,7 @@ function Nav({ route, setRoute, cart, setCart, scrolled }) {
   };
 
   const coordonneesManquantes = () => {
+    if (!compte) return true;   // le panier affiche alors la création de compte
     if (!client.nom.trim() || !client.tel.trim()) {
       setErreur("Merci d'indiquer votre nom et votre numéro.");
       return true;
@@ -132,10 +165,21 @@ function Nav({ route, setRoute, cart, setCart, scrolled }) {
       paiement,
     };
 
+    // Deux copies : la base lue par « Mes commandes », et le formulaire
+    // Netlify en secours. keepalive : l'envoi se termine même si WhatsApp
+    // ou Wave passe au premier plan.
+    fetch("/.netlify/functions/commander", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...champs, jeton: compte.jeton }),
+    }).catch(() => {});
+
     const corps = new URLSearchParams(champs).toString();
 
     return fetch("/", {
       method: "POST",
+      keepalive: true,
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: corps,
     }).catch(() => {
@@ -219,19 +263,18 @@ function Nav({ route, setRoute, cart, setCart, scrolled }) {
           </ul>
 
           <div className="sv-nav-icons">
-            <button className="sv-icon-btn sv-glass sv-glass-round" aria-label="Recherche">
+            <button className="sv-icon-btn sv-glass sv-glass-round" aria-label="Recherche" onClick={ouvrirRecherche}>
               <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
                 <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.2" />
                 <line x1="12.5" y1="12.5" x2="17" y2="17" stroke="currentColor" strokeWidth="1.2" />
               </svg>
             </button>
-            {/* Espace boutique. Discret volontairement : les clientes n'ont
-                pas de compte, seule la boutique s'y connecte. */}
+            {/* Compte client. L'espace boutique est accessible en bas du panneau. */}
             <button
               className="sv-icon-btn sv-glass sv-glass-round"
-              aria-label="Espace boutique"
-              title="Espace boutique"
-              onClick={() => setRoute({ page: "commandes" })}
+              aria-label="Mon compte"
+              title="Mon compte"
+              onClick={() => setCompteOuvert(true)}
             >
               <svg width="13" height="15" viewBox="0 0 16 18" fill="none">
                 <circle cx="8" cy="5" r="4" stroke="currentColor" strokeWidth="1.2" />
@@ -275,6 +318,29 @@ function Nav({ route, setRoute, cart, setCart, scrolled }) {
               "La beauté n'est pas un masque. C'est une présence."
             </p>
           </div>
+        </div>
+      </div>
+
+      {rechercheOuverte && (
+        <Recherche
+          champRef={champRecherche}
+          rayons={items}
+          onFermer={() => setRechercheOuverte(false)}
+          setRoute={setRoute}
+        />
+      )}
+
+      {/* Mon compte */}
+      <div className={`sv-cart-drawer ${compteOuvert ? "open" : ""}`} onClick={() => setCompteOuvert(false)}>
+        <div className="sv-cart-panel" onClick={(e) => e.stopPropagation()}>
+          {compteOuvert && (
+            <ComptePanneau
+              compte={compte}
+              setCompte={setCompte}
+              onFermer={() => setCompteOuvert(false)}
+              setRoute={setRoute}
+            />
+          )}
         </div>
       </div>
 
@@ -385,6 +451,13 @@ function Nav({ route, setRoute, cart, setCart, scrolled }) {
                   <span>{svPrix(cartTotal)}</span>
                 </div>
 
+                {!compte ? (
+                  <CompteFormulaire
+                    intro="Un compte est nécessaire pour commander. Votre panier est conservé."
+                    onCompte={setCompte}
+                  />
+                ) : (
+                <>
                 {/* Coordonnées : sans elles, impossible de livrer */}
                 <div className="sv-form">
                   <input
@@ -443,6 +516,9 @@ function Nav({ route, setRoute, cart, setCart, scrolled }) {
                     </>
                   )}
                 </div>
+
+                </>
+                )}
 
                 <p className="sv-italic sv-soft" style={{ fontSize: 12, textAlign: "center", marginTop: 14 }}>
                   Échantillons précieux glissés dans chaque commande

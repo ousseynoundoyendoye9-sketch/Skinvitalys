@@ -74,40 +74,6 @@ var CG_PRODUITS = [{
 var CG_DECALAGE = [0, -54, 26, -34, 14];
 
 // ═══════════════════════════════════════════════════════════════
-//  ICÔNES (inline, pas de dépendance externe)
-// ═══════════════════════════════════════════════════════════════
-function CgIcone({
-  nom
-}) {
-  const commun = {
-    width: 18,
-    height: 18,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.6,
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  };
-  if (nom === "goutte") return /*#__PURE__*/React.createElement("svg", commun, /*#__PURE__*/React.createElement("path", {
-    d: "M12 2.7s6 6.4 6 10.4a6 6 0 0 1-12 0c0-4 6-10.4 6-10.4z"
-  }));
-  if (nom === "feuille") return /*#__PURE__*/React.createElement("svg", commun, /*#__PURE__*/React.createElement("path", {
-    d: "M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16z"
-  }), /*#__PURE__*/React.createElement("path", {
-    d: "M4 20c3-4 6-6 9-7"
-  }));
-  if (nom === "eclat") return /*#__PURE__*/React.createElement("svg", commun, /*#__PURE__*/React.createElement("path", {
-    d: "M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"
-  }));
-  return /*#__PURE__*/React.createElement("svg", commun, /*#__PURE__*/React.createElement("path", {
-    d: "M12 3l7.5 3v5.5c0 4.4-3.1 8.3-7.5 9.5-4.4-1.2-7.5-5.1-7.5-9.5V6z"
-  }), /*#__PURE__*/React.createElement("path", {
-    d: "M9.3 12.2l1.9 1.9 3.6-3.9"
-  }));
-}
-
-// ═══════════════════════════════════════════════════════════════
 //  SECTION 1 — HERO
 //  Les valeurs par défaut sont celles de la page Collagènes ; la page
 //  Laits de Corps (et les suivantes) passent les leurs en props.
@@ -148,12 +114,7 @@ function CgHero({
         opacity: 0,
         duration: 0.7,
         stagger: 0.1
-      }, 0.9).from(".cg-hero-icone", {
-        y: -14,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.08
-      }, 0.5).from(".cg-hero-signature", {
+      }, 0.9).from(".cg-hero-signature", {
         opacity: 0,
         duration: 1.2
       }, 1);
@@ -236,27 +197,6 @@ function CgHero({
     className: "cg-hero-grain",
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("div", {
-    className: "cg-hero-icones"
-  }, [{
-    i: "goutte",
-    t: "Hydratation profonde"
-  }, {
-    i: "feuille",
-    t: "Actifs d'origine naturelle"
-  }, {
-    i: "eclat",
-    t: "Éclat & fermeté"
-  }, {
-    i: "bouclier",
-    t: "Testé cliniquement"
-  }].map(x => /*#__PURE__*/React.createElement("span", {
-    key: x.i,
-    className: "cg-hero-icone",
-    title: x.t,
-    "aria-label": x.t
-  }, /*#__PURE__*/React.createElement(CgIcone, {
-    nom: x.i
-  })))), /*#__PURE__*/React.createElement("div", {
     className: "cg-hero-texte"
   }, /*#__PURE__*/React.createElement("h1", {
     className: "cg-hero-mot sv-display",
@@ -711,13 +651,23 @@ function CgEditorial({
 function Collagenes({
   setRoute,
   onAddToCart,
-  config
+  config,
+  route
 }) {
   // Sans config, la page est celle des Collagènes. Avec, elle devient le
   // moule commun : Laits de Corps (et les pages suivantes) passent la leur.
   const cfg = config || {};
   const [ouvert, setOuvert] = React.useState(null);
   const ancreProduits = React.useRef(null);
+
+  // Arrivée depuis la recherche : le popup du produit choisi s'ouvre.
+  // route est un nouvel objet à chaque navigation, donc rechercher deux
+  // fois le même produit fonctionne aussi.
+  React.useEffect(() => {
+    if (!route || !route.produit) return;
+    const liste = cfg.produits && cfg.produits.produits || CG_PRODUITS;
+    setOuvert(liste.find(p => p.id === route.produit) || null);
+  }, [route]);
   const versProduits = React.useCallback(() => {
     const el = ancreProduits.current;
     if (!el) return;

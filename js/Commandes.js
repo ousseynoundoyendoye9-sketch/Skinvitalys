@@ -75,6 +75,33 @@ function Commandes() {
     setEnvoiMdp(false);
   };
 
+  // Un client a oublié son mot de passe : la boutique supprime son compte
+  // et il en recrée un avec le même numéro. Ses commandes sont gardées.
+  const [ouvrirClient, setOuvrirClient] = React.useState(false);
+  const [telClient, setTelClient] = React.useState("");
+  const [msgClient, setMsgClient] = React.useState("");
+  const [envoiClient, setEnvoiClient] = React.useState(false);
+  const libererClient = async e => {
+    e.preventDefault();
+    setMsgClient("");
+    setEnvoiClient(true);
+    try {
+      const {
+        ok,
+        data
+      } = await appelComptes({
+        action: "liberer",
+        tel: telClient,
+        boutique: motDePasse
+      });
+      setMsgClient(ok ? "Compte supprimé. Le client peut en recréer un avec ce numéro." : data.erreur || "La suppression a échoué.");
+      if (ok) setTelClient("");
+    } catch (err) {
+      setMsgClient("Service injoignable.");
+    }
+    setEnvoiClient(false);
+  };
+
   // Mot de passe oublié — autorisé par le nom de sécurité de la boutique
   const [ouvrirOubli, setOuvrirOubli] = React.useState(false);
   const [phrase, setPhrase] = React.useState("");
@@ -299,6 +326,32 @@ function Commandes() {
   }, c.telephone), /*#__PURE__*/React.createElement("span", {
     className: "cd-adresse"
   }, c.adresse))))), /*#__PURE__*/React.createElement("div", {
+    className: "cd-securite"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "cd-securite-titre",
+    onClick: () => {
+      setOuvrirClient(!ouvrirClient);
+      setMsgClient("");
+    }
+  }, ouvrirClient ? "▾" : "▸", " Un client a oubli\xE9 son mot de passe"), ouvrirClient && /*#__PURE__*/React.createElement("form", {
+    className: "cd-securite-form",
+    onSubmit: libererClient
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "sv-italic sv-soft cd-securite-aide"
+  }, "Entrez le num\xE9ro du client. Son compte est supprim\xE9, puis il en recr\xE9e un avec le m\xEAme num\xE9ro. Ses commandes pass\xE9es restent ici."), /*#__PURE__*/React.createElement("input", {
+    className: "sv-champ",
+    type: "tel",
+    inputMode: "tel",
+    placeholder: "Num\xE9ro du client",
+    value: telClient,
+    onChange: e => setTelClient(e.target.value)
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "sv-btn-solid",
+    type: "submit",
+    disabled: envoiClient || !telClient.trim()
+  }, envoiClient ? "Suppression…" : "Supprimer ce compte"), msgClient && /*#__PURE__*/React.createElement("p", {
+    className: "cd-securite-msg"
+  }, msgClient))), /*#__PURE__*/React.createElement("div", {
     className: "cd-securite"
   }, /*#__PURE__*/React.createElement("button", {
     className: "cd-securite-titre",

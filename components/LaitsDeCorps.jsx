@@ -158,8 +158,8 @@ const LAIT_CONFIG = {
   },
 };
 
-function LaitsDeCorps({ setRoute, onAddToCart }) {
-  return <Collagenes setRoute={setRoute} onAddToCart={onAddToCart} config={LAIT_CONFIG} />;
+function LaitsDeCorps(props) {
+  return <Collagenes {...props} config={LAIT_CONFIG} />;
 }
 
 window.LaitsDeCorps = LaitsDeCorps;

@@ -3,3 +3,5 @@
 # Réglages locaux de Claude Code
 .claude/
 node_modules/
+# Dossier de dépôt des images à trier
+makeup-a-traiter/

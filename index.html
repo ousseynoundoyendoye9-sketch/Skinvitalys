@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <!--
@@ -47,19 +47,6 @@
     <input type="text" name="total" />
     <input type="text" name="paiement" />
     <input type="text" name="bot-field" />
-  </form>
-
-  <!--
-    Stockage du mot de passe choisi par la boutique. On n'y range qu'une
-    empreinte, jamais le mot de passe lui-même : elle ne permet pas de
-    le retrouver, seulement de vérifier qu'on l'a bien saisi.
-  -->
-  <form hidden method="POST" name="securite" data-netlify="true">
-    <input type="hidden" name="form-name" value="securite" />
-    <input type="text" name="empreinte" />
-    <input type="text" name="sel" />
-    <input type="text" name="date" />
-    <input type="text" name="signature" />
   </form>
 
   <div id="root"></div>
@@ -98,19 +85,24 @@
        après les avoir modifiés, relancer « node build.js ».
        Le dossier s'appelle js/ et non build/ : Netlify écartait
        « build » du dépôt, et le site partait en ligne sans son code. -->
-  <script src="js/Bottle.js?v=7"></script>
-  <script src="js/Nav.js?v=7"></script>
-  <script src="js/Home.js?v=7"></script>
-  <script src="js/Catalog.js?v=7"></script>
-  <script src="js/Collagenes.js?v=7"></script>
-  <script src="js/LaitsDeCorps.js?v=7"></script>
-  <script src="js/SoinsNettoyants.js?v=7"></script>
-  <script src="js/ParfumsDeodorants.js?v=7"></script>
-  <script src="js/Makeup.js?v=7"></script>
-  <script src="js/Inspiration.js?v=7"></script>
-  <script src="js/Commandes.js?v=7"></script>
-  <script src="js/tweaks-panel.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/Bottle.js?v=9"></script>
+  <script src="js/Compte.js?v=9"></script>
+  <script src="js/Recherche.js?v=9"></script>
+  <script src="js/Nav.js?v=9"></script>
+  <script src="js/LogoTraces.js?v=9"></script>
+  <script src="js/Hero.js?v=9"></script>
+  <script src="js/Intro.js?v=9"></script>
+  <script src="js/Home.js?v=9"></script>
+  <script src="js/Catalog.js?v=9"></script>
+  <script src="js/Collagenes.js?v=9"></script>
+  <script src="js/LaitsDeCorps.js?v=9"></script>
+  <script src="js/SoinsNettoyants.js?v=9"></script>
+  <script src="js/ParfumsDeodorants.js?v=9"></script>
+  <script src="js/Makeup.js?v=9"></script>
+  <script src="js/Inspiration.js?v=9"></script>
+  <script src="js/Commandes.js?v=9"></script>
+  <script src="js/tweaks-panel.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 
   <!-- Service worker : rend le site installable et consultable hors
        connexion. Chargé en dernier pour ne jamais retarder l'affichage. -->

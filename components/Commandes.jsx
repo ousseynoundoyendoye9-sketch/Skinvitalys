@@ -78,6 +78,29 @@ function Commandes() {
     setEnvoiMdp(false);
   };
 
+  // Un client a oublié son mot de passe : la boutique supprime son compte
+  // et il en recrée un avec le même numéro. Ses commandes sont gardées.
+  const [ouvrirClient, setOuvrirClient] = React.useState(false);
+  const [telClient, setTelClient] = React.useState("");
+  const [msgClient, setMsgClient] = React.useState("");
+  const [envoiClient, setEnvoiClient] = React.useState(false);
+
+  const libererClient = async (e) => {
+    e.preventDefault();
+    setMsgClient("");
+    setEnvoiClient(true);
+    try {
+      const { ok, data } = await appelComptes({ action: "liberer", tel: telClient, boutique: motDePasse });
+      setMsgClient(ok
+        ? "Compte supprimé. Le client peut en recréer un avec ce numéro."
+        : data.erreur || "La suppression a échoué.");
+      if (ok) setTelClient("");
+    } catch (err) {
+      setMsgClient("Service injoignable.");
+    }
+    setEnvoiClient(false);
+  };
+
   // Mot de passe oublié — autorisé par le nom de sécurité de la boutique
   const [ouvrirOubli, setOuvrirOubli] = React.useState(false);
   const [phrase, setPhrase] = React.useState("");
@@ -330,6 +353,34 @@ function Commandes() {
           ))}
         </ul>
       )}
+
+      {/* ── Client au mot de passe oublié ────────────────────────── */}
+      <div className="cd-securite">
+        <button className="cd-securite-titre" onClick={() => { setOuvrirClient(!ouvrirClient); setMsgClient(""); }}>
+          {ouvrirClient ? "▾" : "▸"} Un client a oublié son mot de passe
+        </button>
+
+        {ouvrirClient && (
+          <form className="cd-securite-form" onSubmit={libererClient}>
+            <p className="sv-italic sv-soft cd-securite-aide">
+              Entrez le numéro du client. Son compte est supprimé, puis il en
+              recrée un avec le même numéro. Ses commandes passées restent ici.
+            </p>
+            <input
+              className="sv-champ"
+              type="tel"
+              inputMode="tel"
+              placeholder="Numéro du client"
+              value={telClient}
+              onChange={(e) => setTelClient(e.target.value)}
+            />
+            <button className="sv-btn-solid" type="submit" disabled={envoiClient || !telClient.trim()}>
+              {envoiClient ? "Suppression…" : "Supprimer ce compte"}
+            </button>
+            {msgClient && <p className="cd-securite-msg">{msgClient}</p>}
+          </form>
+        )}
+      </div>
 
       {/* ── Changement de mot de passe ───────────────────────────── */}
       <div className="cd-securite">

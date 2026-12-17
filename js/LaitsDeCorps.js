@@ -1,3 +1,4 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ═══════════════════════════════════════════════════════════════
 //  PAGE LAITS DE CORPS
 //  Réutilise le moule Collagenes (mêmes sections, mêmes animations,
@@ -89,14 +90,9 @@ var LAIT_CONFIG = {
     suivantCategorie: "gels"
   }
 };
-function LaitsDeCorps({
-  setRoute,
-  onAddToCart
-}) {
-  return /*#__PURE__*/React.createElement(Collagenes, {
-    setRoute: setRoute,
-    onAddToCart: onAddToCart,
+function LaitsDeCorps(props) {
+  return /*#__PURE__*/React.createElement(Collagenes, _extends({}, props, {
     config: LAIT_CONFIG
-  });
+  }));
 }
 window.LaitsDeCorps = LaitsDeCorps;

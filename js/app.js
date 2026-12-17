@@ -11,68 +11,6 @@ var TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "showPhilosophy": true,
   "showInspiration": true
 } /*EDITMODE-END*/;
-function IntroSplash({
-  onDone
-}) {
-  const ref = React.useRef(null);
-  useEffect(() => {
-    const gsap = window.gsap;
-    document.body.style.overflow = "hidden";
-    const finish = () => {
-      document.body.style.overflow = "";
-      onDone();
-    };
-    if (!gsap || !ref.current) {
-      const t = setTimeout(finish, 1400);
-      return () => clearTimeout(t);
-    }
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        onComplete: finish
-      });
-      tl.set(ref.current, {
-        autoAlpha: 1
-      })
-      // le mot apparaît, déjà coupé en deux moitiés
-      .from(".sv-intro-half", {
-        opacity: 0,
-        duration: 0.5,
-        ease: "power2.out"
-      }).to({}, {
-        duration: 0.55
-      }) // pause — le nom reste visible au centre
-      // les deux moitiés du texte + rideaux s'écartent comme une fenêtre qui s'ouvre
-      .to(".sv-intro-curtain-left, .sv-intro-half-left", {
-        xPercent: -100,
-        duration: 0.9,
-        ease: "power4.inOut"
-      }, "open").to(".sv-intro-curtain-right, .sv-intro-half-right", {
-        xPercent: 100,
-        duration: 0.9,
-        ease: "power4.inOut"
-      }, "open").to(ref.current, {
-        autoAlpha: 0,
-        duration: 0.2
-      }, "open+=0.75");
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-  return /*#__PURE__*/React.createElement("div", {
-    className: "sv-intro",
-    ref: ref
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "sv-intro-curtain sv-intro-curtain-left"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "sv-intro-curtain sv-intro-curtain-right"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "sv-intro-word",
-    "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "sv-intro-half sv-intro-half-left"
-  }, "SKINVITALIS"), /*#__PURE__*/React.createElement("span", {
-    className: "sv-intro-half sv-intro-half-right"
-  }, "SKINVITALIS")));
-}
 
 // Le panier survit au rafraîchissement et à la fermeture du navigateur.
 // Sans cela une cliente qui recharge la page perd toute sa sélection —
@@ -99,6 +37,8 @@ function App() {
   const [scrolled, setScrolled] = useState(false);
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const [introDone, setIntroDone] = useState(() => sessionStorage.getItem("sv-intro-seen") === "1");
+  // La hero démarre quand l'intro s'ouvre, pas cachée derrière elle
+  const [heroPret, setHeroPret] = useState(introDone);
 
   // Apply tweak colors
   useEffect(() => {
@@ -146,6 +86,7 @@ function App() {
   };
   const pageKey = route.page + (route.category || "");
   return /*#__PURE__*/React.createElement(React.Fragment, null, !introDone && /*#__PURE__*/React.createElement(IntroSplash, {
+    onOuvre: () => setHeroPret(true),
     onDone: () => {
       sessionStorage.setItem("sv-intro-seen", "1");
       setIntroDone(true);
@@ -161,24 +102,29 @@ function App() {
     className: "sv-page-enter"
   }, route.page === "home" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Hero, {
     setRoute: setRoute,
-    heroSub: t.heroSub
+    pret: heroPret
   }), /*#__PURE__*/React.createElement(Exigence, null), /*#__PURE__*/React.createElement(RituelComplet, {
     setRoute: setRoute
   }), /*#__PURE__*/React.createElement(NosProduits, {
     setRoute: setRoute
   }), /*#__PURE__*/React.createElement(BentoGallery, null)), route.page === "catalog" && route.category === "collagenes" && /*#__PURE__*/React.createElement(Collagenes, {
+    route: route,
     setRoute: setRoute,
     onAddToCart: addToCart
   }), route.page === "catalog" && route.category === "lait" && /*#__PURE__*/React.createElement(LaitsDeCorps, {
+    route: route,
     setRoute: setRoute,
     onAddToCart: addToCart
   }), route.page === "catalog" && route.category === "gels" && /*#__PURE__*/React.createElement(SoinsNettoyants, {
+    route: route,
     setRoute: setRoute,
     onAddToCart: addToCart
   }), route.page === "catalog" && route.category === "parfums" && /*#__PURE__*/React.createElement(ParfumsDeodorants, {
+    route: route,
     setRoute: setRoute,
     onAddToCart: addToCart
   }), route.page === "catalog" && route.category === "makeup" && /*#__PURE__*/React.createElement(Makeup, {
+    route: route,
     setRoute: setRoute,
     onAddToCart: addToCart
   }), route.page === "catalog" && !["collagenes", "lait", "gels", "parfums", "makeup"].includes(route.category) && /*#__PURE__*/React.createElement(Catalog, {

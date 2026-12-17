@@ -256,8 +256,8 @@ const MAKEUP_CONFIG = {
   },
 };
 
-function Makeup({ setRoute, onAddToCart }) {
-  return <Collagenes setRoute={setRoute} onAddToCart={onAddToCart} config={MAKEUP_CONFIG} />;
+function Makeup(props) {
+  return <Collagenes {...props} config={MAKEUP_CONFIG} />;
 }
 
 window.Makeup = Makeup;

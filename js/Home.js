@@ -1,4 +1,4 @@
-// Home.jsx — Hero · Exigence · Rituel Complet · Nos Produits + Footer
+// Home.jsx — Exigence · Rituel Complet · Nos Produits + Footer
 var {
   useEffect,
   useRef,
@@ -37,134 +37,6 @@ function ImgFallback({
     style: style,
     onError: () => setErr(true)
   });
-}
-
-/* ===================================================
-   01 — HERO
-=================================================== */
-function Hero({
-  setRoute,
-  heroSub
-}) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const gsap = window.gsap;
-    const ST = window.ScrollTrigger;
-    if (!gsap || !ST) return;
-    const ctx = gsap.context(() => {
-      // Entrée hero
-      const tl = gsap.timeline({
-        defaults: {
-          ease: 'power3.out'
-        }
-      });
-      tl.from('.sv-hw', {
-        opacity: 0,
-        y: 70,
-        filter: 'blur(16px)',
-        duration: 1.1,
-        stagger: 0.25
-      }).from('.sv-hero-img', {
-        opacity: 0,
-        scale: 1.05,
-        duration: 1.8,
-        ease: 'power2.out'
-      }, 0.2).from('.sv-hero-cta-floating', {
-        opacity: 0,
-        y: 24,
-        duration: 0.8
-      }, '-=0.6').from('.sv-hero-product-card', {
-        opacity: 0,
-        x: 40,
-        duration: 0.8
-      }, '-=0.7');
-
-      // Effet staircase — hero rétrécit comme un escalier quand section 2 arrive
-      const exigenceEl = document.querySelector('.sv-exigence');
-      if (exigenceEl) {
-        gsap.to(ref.current, {
-          scale: 0.86,
-          borderRadius: '28px',
-          filter: 'brightness(0.4)',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: exigenceEl,
-            start: 'top bottom',
-            end: 'top top',
-            scrub: 1.8
-          }
-        });
-      }
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-  return /*#__PURE__*/React.createElement("section", {
-    className: "sv-hero",
-    ref: ref
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-bg"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-words"
-  }, /*#__PURE__*/React.createElement("h1", {
-    className: "sv-hero-title-stack"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "sv-hw sv-display sv-hero-word sv-hero-word-display",
-    style: {
-      color: '#E8A4B0'
-    }
-  }, "\xC9CLAT"), /*#__PURE__*/React.createElement("span", {
-    className: "sv-hw sv-display sv-hero-word sv-hero-word-display",
-    style: {
-      color: '#E8A4B0'
-    }
-  }, "DOUCEUR"), /*#__PURE__*/React.createElement("span", {
-    className: "sv-hw sv-italic sv-hero-word sv-hero-word-script",
-    style: {
-      color: '#F5F0EE',
-      fontFamily: "'Cormorant Garamond', serif"
-    }
-  }, "Confiance"))), /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-img",
-    style: {
-      backgroundImage: 'url("assets/hero-cloud.webp")'
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-vignette"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-cta-floating"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "sv-btn-outline",
-    onClick: () => setRoute({
-      page: 'catalog',
-      category: 'collagenes'
-    })
-  }, "D\xC9COUVRIR LA COLLECTION")), /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-product-card",
-    onClick: () => setRoute({
-      page: 'catalog',
-      category: 'lait'
-    })
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-pc-img-wrap"
-  }, /*#__PURE__*/React.createElement(ImgFallback, {
-    src: "assets/aveeno_fond_noir.webp",
-    alt: "Aveeno Lait de Corps",
-    className: "sv-hero-pc-img",
-    placeholder: ""
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "sv-hero-pc-info"
-  }, /*#__PURE__*/React.createElement("p", {
-    className: "sv-display sv-hero-pc-name"
-  }, "LAIT DE CORPS"), /*#__PURE__*/React.createElement("button", {
-    className: "sv-hero-pc-link",
-    onClick: e => {
-      e.stopPropagation();
-      setRoute({
-        page: 'catalog',
-        category: 'lait'
-      });
-    }
-  }, "D\xE9couvrir le produit \u2192"))));
 }
 
 /* ===================================================
@@ -240,19 +112,23 @@ function Exigence() {
       });
 
       // Cartes — montée forte et réelle au scroll (pas faible)
+      // Sur mobile elles sont empilées sous les portraits : pas de parallaxe,
+      // elle les ferait passer par-dessus et laisserait un vide en dessous.
       const section = ref.current;
+      const empilees = window.matchMedia('(max-width: 900px)').matches;
       gsap.utils.toArray('.sv-ex-card').forEach((card, i) => {
         gsap.from(card, {
           opacity: 0,
-          y: 200,
-          duration: 1,
+          y: empilees ? 50 : 200,
+          duration: empilees ? 0.6 : 1,
           ease: 'power3.out',
-          delay: i * 0.12,
+          delay: empilees ? 0 : i * 0.12,
           scrollTrigger: {
-            trigger: '.sv-ex-cards',
-            start: 'top 90%'
+            trigger: empilees ? card : '.sv-ex-cards',
+            start: empilees ? 'top 96%' : 'top 90%'
           }
         });
+        if (empilees) return;
         gsap.to(card, {
           y: -(120 + i * 40),
           ease: 'none',
@@ -1195,7 +1071,6 @@ function BentoGallery() {
   })))));
 }
 window.ImgFallback = ImgFallback;
-window.Hero = Hero;
 window.Exigence = Exigence;
 window.RituelComplet = RituelComplet;
 window.NosProduits = NosProduits;

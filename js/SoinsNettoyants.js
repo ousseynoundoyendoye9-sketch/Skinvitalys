@@ -1,3 +1,4 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ═══════════════════════════════════════════════════════════════
 //  PAGE SOINS & NETTOYANTS
 //  Réutilise le moule Collagenes (mêmes sections, mêmes animations,
@@ -97,7 +98,7 @@ var SOIN_CONFIG = {
   hero: {
     mot: "SOINS & NETTOYANTS",
     sousTitre: "Des essentiels quotidiens pour nettoyer, hydrater et révéler l'éclat naturel de votre peau.",
-    imageMain: "main_soin_final.webp"
+    imageMain: "main_soin_final_2.webp"
   },
   produits: {
     produits: SOIN_PRODUITS,
@@ -111,14 +112,9 @@ var SOIN_CONFIG = {
     suivantCategorie: "parfums"
   }
 };
-function SoinsNettoyants({
-  setRoute,
-  onAddToCart
-}) {
-  return /*#__PURE__*/React.createElement(Collagenes, {
-    setRoute: setRoute,
-    onAddToCart: onAddToCart,
+function SoinsNettoyants(props) {
+  return /*#__PURE__*/React.createElement(Collagenes, _extends({}, props, {
     config: SOIN_CONFIG
-  });
+  }));
 }
 window.SoinsNettoyants = SoinsNettoyants;

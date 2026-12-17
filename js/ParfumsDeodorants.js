@@ -1,3 +1,4 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ═══════════════════════════════════════════════════════════════
 //  PAGE PARFUMS & DÉODORANTS
 //  Réutilise le moule Collagenes (mêmes sections, mêmes animations,
@@ -53,7 +54,7 @@ var PARFUM_CONFIG = {
   hero: {
     mot: "PARFUMS & DÉODORANTS",
     sousTitre: "Découvrez notre sélection de parfums et déodorants conçus pour vous offrir une fraîcheur durable et une élégance au quotidien.",
-    imageMain: "main_parfum_final.webp"
+    imageMain: "main_parfum_final_2.webp"
   },
   produits: {
     produits: PARFUM_PRODUITS,
@@ -68,14 +69,9 @@ var PARFUM_CONFIG = {
     suivantCategorie: "makeup"
   }
 };
-function ParfumsDeodorants({
-  setRoute,
-  onAddToCart
-}) {
-  return /*#__PURE__*/React.createElement(Collagenes, {
-    setRoute: setRoute,
-    onAddToCart: onAddToCart,
+function ParfumsDeodorants(props) {
+  return /*#__PURE__*/React.createElement(Collagenes, _extends({}, props, {
     config: PARFUM_CONFIG
-  });
+  }));
 }
 window.ParfumsDeodorants = ParfumsDeodorants;

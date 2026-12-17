@@ -17,7 +17,12 @@ const SORTIE = path.join(RACINE, "js");
 
 const FICHIERS = [
   "components/Bottle.jsx",
+  "components/Compte.jsx",
+  "components/Recherche.jsx",
   "components/Nav.jsx",
+  "components/LogoTraces.jsx",
+  "components/Hero.jsx",
+  "components/Intro.jsx",
   "components/Home.jsx",
   "components/Catalog.jsx",
   "components/Collagenes.jsx",

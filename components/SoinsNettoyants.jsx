@@ -186,7 +186,7 @@ const SOIN_CONFIG = {
     mot: "SOINS & NETTOYANTS",
     sousTitre:
       "Des essentiels quotidiens pour nettoyer, hydrater et révéler l'éclat naturel de votre peau.",
-    imageMain: "main_soin_final.webp",
+    imageMain: "main_soin_final_2.webp",
   },
   produits: {
     produits: SOIN_PRODUITS,
@@ -205,8 +205,8 @@ const SOIN_CONFIG = {
   },
 };
 
-function SoinsNettoyants({ setRoute, onAddToCart }) {
-  return <Collagenes setRoute={setRoute} onAddToCart={onAddToCart} config={SOIN_CONFIG} />;
+function SoinsNettoyants(props) {
+  return <Collagenes {...props} config={SOIN_CONFIG} />;
 }
 
 window.SoinsNettoyants = SoinsNettoyants;

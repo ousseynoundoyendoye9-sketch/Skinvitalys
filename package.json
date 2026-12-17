@@ -1,0 +1,8 @@
+{
+  "name": "skinvitalis",
+  "private": true,
+  "description": "Dépendances des fonctions Netlify (le site lui-même n'en a pas)",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}

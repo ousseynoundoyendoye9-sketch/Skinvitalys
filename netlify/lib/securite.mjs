@@ -1,21 +1,23 @@
 // ═══════════════════════════════════════════════════════════════
-//  Outils partagés par les fonctions « commandes » et « motdepasse ».
+//  Outils partagés par toutes les fonctions.
 //
-//  Variables à définir dans Netlify (Site configuration > Environment
-//  variables) :
-//    NETLIFY_TOKEN          jeton d'accès personnel (User settings >
-//                           Applications > Personal access tokens) :
-//                           sert à lire les formulaires reçus.
+//  Tout est rangé dans Netlify Blobs, la base incluse avec le site :
+//    boutique/motdepasse   empreinte du mot de passe de « Mes commandes »
+//    boutique/cle          clé de signature des sessions, créée toute seule
+//    comptes/<téléphone>   comptes clients
+//    commandes/<date>_<n°> commandes reçues
+//  Aucun jeton d'accès n'est nécessaire : l'ancienne version en utilisait
+//  un (NETLIFY_TOKEN), et tout s'arrêtait le jour où il expirait.
+//
+//  Variables à définir dans Netlify (Environment variables) :
 //    MOT_DE_PASSE_INITIAL   mot de passe de départ de « Mes commandes »,
-//                           valable tant qu'il n'a pas été changé depuis
-//                           le site.
-//
-//  Rangé hors de netlify/functions : Netlify ne le publie pas comme une
-//  fonction, il est seulement importé par les deux autres.
+//                           valable tant qu'il n'a pas été changé
+//    PHRASE_SECURITE        nom qui autorise « Mot de passe oublié »
 // ═══════════════════════════════════════════════════════════════
 import crypto from "node:crypto";
+import { getStore } from "@netlify/blobs";
 
-const API = "https://api.netlify.com/api/v1";
+export const magasin = (name) => getStore({ name, consistency: "strong" });
 
 export function reponse(statut, corps) {
   return new Response(JSON.stringify(corps), {
@@ -24,110 +26,38 @@ export function reponse(statut, corps) {
   });
 }
 
-async function api(chemin) {
-  const r = await fetch(API + chemin, {
-    headers: { Authorization: `Bearer ${process.env.NETLIFY_TOKEN}` },
-  });
-  if (!r.ok) throw new Error(`API Netlify ${r.status} sur ${chemin}`);
-  return r.json();
-}
-
-// Identifiant du site : fourni par Netlify en général, sinon retrouvé
-// d'après l'adresse du site.
-async function idDuSite() {
-  if (process.env.SITE_ID) return process.env.SITE_ID;
-  const hote = new URL(process.env.URL).host;
-  const sites = await api("/sites?filter=all&per_page=100");
-  const site = sites.find((s) =>
-    [s.url, s.ssl_url, s.custom_domain && `https://${s.custom_domain}`]
-      .filter(Boolean)
-      .some((u) => new URL(u).host === hote)
-  );
-  if (!site) throw new Error("Site introuvable : définir la variable SITE_ID.");
-  return site.id;
-}
-
-// Toutes les réponses reçues par un formulaire, la plus récente d'abord.
-// Renvoie null si le formulaire n'existe pas encore (aucun déploiement
-// ne l'a encore détecté).
-export async function reponsesDuFormulaire(nom, maxPages = 10) {
-  const formulaires = await api(`/sites/${await idDuSite()}/forms`);
-  const form = formulaires.find((f) => f.name === nom);
-  if (!form) return null;
-
-  const tout = [];
-  for (let page = 1; page <= maxPages; page++) {
-    const lot = await api(`/forms/${form.id}/submissions?per_page=100&page=${page}`);
-    tout.push(...lot);
-    if (lot.length < 100) break;
-  }
-  return tout;
-}
-
-// ── Mot de passe ───────────────────────────────────────────────────
-// Le formulaire « securite » est public : n'importe qui peut y poster.
-// Chaque empreinte est donc signée avec une clé que seul le serveur
-// connaît ; une entrée sans signature valide est ignorée.
-
+// Le mot de passe n'est jamais stocké, seulement cette empreinte.
 export function empreinte(motDePasse, sel) {
   return crypto.scryptSync(motDePasse, sel, 32).toString("hex");
 }
 
-export function signer(empreinteHex, sel, date) {
-  return crypto
-    .createHmac("sha256", process.env.NETLIFY_TOKEN)
-    .update(`${empreinteHex}|${sel}|${date}`)
-    .digest("hex");
-}
-
-function egal(a, b) {
+export function egal(a, b) {
   const x = Buffer.from(String(a));
   const y = Buffer.from(String(b));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-// La dernière empreinte signée par le serveur, ou null s'il n'y en a pas.
-async function empreinteEnVigueur() {
-  const entrees = (await reponsesDuFormulaire("securite", 2)) || [];
-  for (const e of entrees) {
-    const { empreinte: h, sel, date, signature } = e.data || {};
-    if (h && sel && date && signature && egal(signer(h, sel, date), signature)) {
-      return { empreinte: h, sel };
-    }
-  }
-  return null;
-}
+// Ralentit les essais de mot de passe au hasard.
+export const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ── Mot de passe de la boutique ────────────────────────────────────
 export async function motDePasseValide(saisie) {
   if (!saisie) return false;
-  const enVigueur = await empreinteEnVigueur();
+  const enVigueur = await magasin("boutique").get("motdepasse", { type: "json" });
   if (enVigueur) {
-    return egal(empreinte(saisie, enVigueur.sel), enVigueur.empreinte);
+    return egal(empreinte(String(saisie), enVigueur.sel), enVigueur.empreinte);
   }
   const initial = process.env.MOT_DE_PASSE_INITIAL;
   return Boolean(initial) && egal(saisie, initial);
 }
 
-// Enregistre un nouveau mot de passe : seule son empreinte, signée par le
-// serveur, part dans le formulaire « securite ».
-// Netlify Forms n'a pas d'API d'écriture : on poste au site lui-même,
-// comme le ferait le navigateur.
 export async function enregistrerMotDePasse(nouveau) {
   const sel = crypto.randomBytes(16).toString("hex");
-  const date = new Date().toISOString();
-  const h = empreinte(nouveau, sel);
-  const r = await fetch(`${process.env.URL}/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      "form-name": "securite",
-      empreinte: h,
-      sel,
-      date,
-      signature: signer(h, sel, date),
-    }).toString(),
+  await magasin("boutique").setJSON("motdepasse", {
+    empreinte: empreinte(nouveau, sel),
+    sel,
+    date: new Date().toISOString(),
   });
-  if (!r.ok) throw new Error(`Formulaire securite : ${r.status}`);
 }
 
 // Le nom de sécurité qui autorise « Mot de passe oublié ».
@@ -140,14 +70,8 @@ export function phraseValide(saisie) {
   return Boolean(attendue) && Boolean(saisie) && egal(normaliser(saisie), normaliser(attendue));
 }
 
-// Ralentit les essais de mot de passe au hasard.
-export const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-
 export function configurationManquante() {
-  const manque = ["NETLIFY_TOKEN", "MOT_DE_PASSE_INITIAL"].filter(
-    (v) => !process.env[v]
-  );
-  return manque.length
-    ? `Configuration incomplète sur Netlify : ${manque.join(", ")}.`
-    : null;
+  return process.env.MOT_DE_PASSE_INITIAL
+    ? null
+    : "Configuration incomplète sur Netlify : MOT_DE_PASSE_INITIAL.";
 }

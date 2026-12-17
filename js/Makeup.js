@@ -1,3 +1,4 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ═══════════════════════════════════════════════════════════════
 //  PAGE MAKEUP
 //  Réutilise le moule Collagenes (mêmes sections, mêmes animations,
@@ -125,14 +126,9 @@ var MAKEUP_CONFIG = {
     suivantCategorie: "collagenes"
   }
 };
-function Makeup({
-  setRoute,
-  onAddToCart
-}) {
-  return /*#__PURE__*/React.createElement(Collagenes, {
-    setRoute: setRoute,
-    onAddToCart: onAddToCart,
+function Makeup(props) {
+  return /*#__PURE__*/React.createElement(Collagenes, _extends({}, props, {
     config: MAKEUP_CONFIG
-  });
+  }));
 }
 window.Makeup = Makeup;

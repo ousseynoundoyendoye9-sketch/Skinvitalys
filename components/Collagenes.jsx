@@ -139,24 +139,6 @@ const CG_PRODUITS = [
 const CG_DECALAGE = [0, -54, 26, -34, 14];
 
 // ═══════════════════════════════════════════════════════════════
-//  ICÔNES (inline, pas de dépendance externe)
-// ═══════════════════════════════════════════════════════════════
-function CgIcone({ nom }) {
-  const commun = {
-    width: 18, height: 18, viewBox: "0 0 24 24", fill: "none",
-    stroke: "currentColor", strokeWidth: 1.6,
-    strokeLinecap: "round", strokeLinejoin: "round",
-  };
-  if (nom === "goutte")
-    return <svg {...commun}><path d="M12 2.7s6 6.4 6 10.4a6 6 0 0 1-12 0c0-4 6-10.4 6-10.4z" /></svg>;
-  if (nom === "feuille")
-    return <svg {...commun}><path d="M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16z" /><path d="M4 20c3-4 6-6 9-7" /></svg>;
-  if (nom === "eclat")
-    return <svg {...commun}><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z" /></svg>;
-  return <svg {...commun}><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.3-7.5 9.5-4.4-1.2-7.5-5.1-7.5-9.5V6z" /><path d="M9.3 12.2l1.9 1.9 3.6-3.9" /></svg>;
-}
-
-// ═══════════════════════════════════════════════════════════════
 //  SECTION 1 — HERO
 //  Les valeurs par défaut sont celles de la page Collagènes ; la page
 //  Laits de Corps (et les suivantes) passent les leurs en props.
@@ -186,7 +168,6 @@ function CgHero({
           yPercent: 12, opacity: 0, duration: 1.15, ease: "power2.out",
         }, 0.15)
         .from(".cg-hero-cta > *", { y: 22, opacity: 0, duration: 0.7, stagger: 0.1 }, 0.9)
-        .from(".cg-hero-icone", { y: -14, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.5)
         .from(".cg-hero-signature", { opacity: 0, duration: 1.2 }, 1);
 
       // La carte de verre glisse depuis la gauche. Elle a son propre
@@ -254,19 +235,6 @@ function CgHero({
       <div className="cg-hero-panneau cg-transition">
         <div className="cg-hero-halo" aria-hidden="true" />
         <div className="cg-hero-grain" aria-hidden="true" />
-
-        <div className="cg-hero-icones">
-          {[
-            { i: "goutte",  t: "Hydratation profonde" },
-            { i: "feuille", t: "Actifs d'origine naturelle" },
-            { i: "eclat",   t: "Éclat & fermeté" },
-            { i: "bouclier", t: "Testé cliniquement" },
-          ].map((x) => (
-            <span key={x.i} className="cg-hero-icone" title={x.t} aria-label={x.t}>
-              <CgIcone nom={x.i} />
-            </span>
-          ))}
-        </div>
 
         {/* bloc de texte calé à gauche */}
         <div className="cg-hero-texte">
@@ -634,12 +602,21 @@ function CgEditorial({
 // ═══════════════════════════════════════════════════════════════
 //  PAGE
 // ═══════════════════════════════════════════════════════════════
-function Collagenes({ setRoute, onAddToCart, config }) {
+function Collagenes({ setRoute, onAddToCart, config, route }) {
   // Sans config, la page est celle des Collagènes. Avec, elle devient le
   // moule commun : Laits de Corps (et les pages suivantes) passent la leur.
   const cfg = config || {};
   const [ouvert, setOuvert] = React.useState(null);
   const ancreProduits = React.useRef(null);
+
+  // Arrivée depuis la recherche : le popup du produit choisi s'ouvre.
+  // route est un nouvel objet à chaque navigation, donc rechercher deux
+  // fois le même produit fonctionne aussi.
+  React.useEffect(() => {
+    if (!route || !route.produit) return;
+    const liste = (cfg.produits && cfg.produits.produits) || CG_PRODUITS;
+    setOuvert(liste.find((p) => p.id === route.produit) || null);
+  }, [route]);
 
   const versProduits = React.useCallback(() => {
     const el = ancreProduits.current;

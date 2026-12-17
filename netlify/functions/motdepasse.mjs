@@ -1,6 +1,5 @@
 // Change le mot de passe de « Mes commandes ».
-// Le nouveau n'est jamais stocké : seule son empreinte, signée par le
-// serveur, part dans le formulaire « securite ».
+// Le nouveau n'est jamais stocké : seule son empreinte est gardée.
 import {
   reponse,
   motDePasseValide,

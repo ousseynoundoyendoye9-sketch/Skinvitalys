@@ -38,11 +38,44 @@ function Nav({
 }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [client, setClient] = useState({
-    nom: "",
-    tel: "",
-    adresse: ""
+  const [compteOuvert, setCompteOuvert] = useState(false);
+  const [rechercheOuverte, setRechercheOuverte] = useState(false);
+  const champRecherche = React.useRef(null);
+
+  // ── Compte client ────────────────────────────────────────────────
+  // Obligatoire pour commander. Il pré-remplit les coordonnées, qui
+  // restent modifiables pour une livraison ailleurs.
+  const [compte, setCompteEtat] = useState(lireCompte);
+  const coordonnees = c => ({
+    nom: c ? c.nom : "",
+    tel: c ? c.tel : "",
+    adresse: c ? c.adresse || "" : ""
   });
+  const [client, setClient] = useState(() => coordonnees(compte));
+  const setCompte = c => {
+    garderCompte(c);
+    setCompteEtat(c);
+    setClient(coordonnees(c));
+  };
+
+  // Le serveur refuse la session si le compte a été supprimé ou si elle a
+  // expiré. Une panne de réseau, elle, ne déconnecte personne.
+  useEffect(() => {
+    if (!compte) return;
+    appelComptes({
+      action: "moi",
+      jeton: compte.jeton
+    }).then(r => {
+      if (r.statut === 401) setCompte(null);
+    }).catch(() => {});
+  }, []);
+
+  // flushSync : le champ doit exister au moment du focus, sinon iPhone
+  // n'ouvre pas le clavier (il n'accepte le focus que pendant l'appui).
+  const ouvrirRecherche = () => {
+    ReactDOM.flushSync(() => setRechercheOuverte(true));
+    if (champRecherche.current) champRecherche.current.focus();
+  };
   const [erreur, setErreur] = useState("");
 
   // Après le départ vers Wave, le panier laisse place à un écran de suivi :
@@ -78,6 +111,7 @@ function Nav({
     } : x).filter(x => x.qty > 0));
   };
   const coordonneesManquantes = () => {
+    if (!compte) return true; // le panier affiche alors la création de compte
     if (!client.nom.trim() || !client.tel.trim()) {
       setErreur("Merci d'indiquer votre nom et votre numéro.");
       return true;
@@ -117,9 +151,25 @@ function Nav({
       total: String(Math.round(cartTotal)),
       paiement
     };
+
+    // Deux copies : la base lue par « Mes commandes », et le formulaire
+    // Netlify en secours. keepalive : l'envoi se termine même si WhatsApp
+    // ou Wave passe au premier plan.
+    fetch("/.netlify/functions/commander", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        ...champs,
+        jeton: compte.jeton
+      })
+    }).catch(() => {});
     const corps = new URLSearchParams(champs).toString();
     return fetch("/", {
       method: "POST",
+      keepalive: true,
       headers: {
         "Content-Type": "application/x-www-form-urlencoded"
       },
@@ -213,7 +263,8 @@ function Nav({
     className: "sv-nav-icons"
   }, /*#__PURE__*/React.createElement("button", {
     className: "sv-icon-btn sv-glass sv-glass-round",
-    "aria-label": "Recherche"
+    "aria-label": "Recherche",
+    onClick: ouvrirRecherche
   }, /*#__PURE__*/React.createElement("svg", {
     width: "15",
     height: "15",
@@ -234,11 +285,9 @@ function Nav({
     strokeWidth: "1.2"
   }))), /*#__PURE__*/React.createElement("button", {
     className: "sv-icon-btn sv-glass sv-glass-round",
-    "aria-label": "Espace boutique",
-    title: "Espace boutique",
-    onClick: () => setRoute({
-      page: "commandes"
-    })
+    "aria-label": "Mon compte",
+    title: "Mon compte",
+    onClick: () => setCompteOuvert(true)
   }, /*#__PURE__*/React.createElement("svg", {
     width: "13",
     height: "15",
@@ -325,7 +374,23 @@ function Nav({
     className: "sv-side-foot"
   }, /*#__PURE__*/React.createElement("p", {
     className: "sv-italic sv-soft"
-  }, "\"La beaut\xE9 n'est pas un masque. C'est une pr\xE9sence.\"")))), /*#__PURE__*/React.createElement("div", {
+  }, "\"La beaut\xE9 n'est pas un masque. C'est une pr\xE9sence.\"")))), rechercheOuverte && /*#__PURE__*/React.createElement(Recherche, {
+    champRef: champRecherche,
+    rayons: items,
+    onFermer: () => setRechercheOuverte(false),
+    setRoute: setRoute
+  }), /*#__PURE__*/React.createElement("div", {
+    className: `sv-cart-drawer ${compteOuvert ? "open" : ""}`,
+    onClick: () => setCompteOuvert(false)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sv-cart-panel",
+    onClick: e => e.stopPropagation()
+  }, compteOuvert && /*#__PURE__*/React.createElement(ComptePanneau, {
+    compte: compte,
+    setCompte: setCompte,
+    onFermer: () => setCompteOuvert(false),
+    setRoute: setRoute
+  }))), /*#__PURE__*/React.createElement("div", {
     className: `sv-cart-drawer ${cartOpen ? "open" : ""}`,
     onClick: () => setCartOpen(false)
   }, /*#__PURE__*/React.createElement("div", {
@@ -461,7 +526,10 @@ function Nav({
     className: "sv-soft"
   }, "\xC0 convenir sur WhatsApp")), /*#__PURE__*/React.createElement("div", {
     className: "sv-cart-total"
-  }, /*#__PURE__*/React.createElement("span", null, "TOTAL"), /*#__PURE__*/React.createElement("span", null, svPrix(cartTotal))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, "TOTAL"), /*#__PURE__*/React.createElement("span", null, svPrix(cartTotal))), !compte ? /*#__PURE__*/React.createElement(CompteFormulaire, {
+    intro: "Un compte est n\xE9cessaire pour commander. Votre panier est conserv\xE9.",
+    onCompte: setCompte
+  }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "sv-form"
   }, /*#__PURE__*/React.createElement("input", {
     className: "sv-champ",
@@ -517,7 +585,7 @@ function Nav({
     className: "sv-wave-txt"
   }, "Envoyez ", /*#__PURE__*/React.createElement("strong", null, svPrix(cartTotal)), " au", " ", /*#__PURE__*/React.createElement("strong", {
     className: "sv-wave-num"
-  }, SV_WAVE_NUMERO), ", puis indiquez-nous sur WhatsApp le num\xE9ro depuis lequel vous avez pay\xE9 \u2014 c'est ce qui nous permet de relier votre paiement \xE0 votre commande."))), /*#__PURE__*/React.createElement("p", {
+  }, SV_WAVE_NUMERO), ", puis indiquez-nous sur WhatsApp le num\xE9ro depuis lequel vous avez pay\xE9 \u2014 c'est ce qui nous permet de relier votre paiement \xE0 votre commande.")))), /*#__PURE__*/React.createElement("p", {
     className: "sv-italic sv-soft",
     style: {
       fontSize: 12,

@@ -1,4 +1,4 @@
-// Home.jsx — Hero · Exigence · Rituel Complet · Nos Produits + Footer
+// Home.jsx — Exigence · Rituel Complet · Nos Produits + Footer
 const { useEffect, useRef, useState } = React;
 
 /* ===================================================
@@ -25,116 +25,6 @@ function ImgFallback({ src, alt, className, style, placeholder }) {
       style={style}
       onError={() => setErr(true)}
     />
-  );
-}
-
-/* ===================================================
-   01 — HERO
-=================================================== */
-function Hero({ setRoute, heroSub }) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const gsap = window.gsap;
-    const ST = window.ScrollTrigger;
-    if (!gsap || !ST) return;
-
-    const ctx = gsap.context(() => {
-      // Entrée hero
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.sv-hw', {
-        opacity: 0, y: 70, filter: 'blur(16px)',
-        duration: 1.1, stagger: 0.25
-      })
-        .from('.sv-hero-img', {
-          opacity: 0, scale: 1.05, duration: 1.8, ease: 'power2.out'
-        }, 0.2)
-        .from('.sv-hero-cta-floating', {
-          opacity: 0, y: 24, duration: 0.8
-        }, '-=0.6')
-        .from('.sv-hero-product-card', {
-          opacity: 0, x: 40, duration: 0.8
-        }, '-=0.7');
-
-      // Effet staircase — hero rétrécit comme un escalier quand section 2 arrive
-      const exigenceEl = document.querySelector('.sv-exigence');
-      if (exigenceEl) {
-        gsap.to(ref.current, {
-          scale: 0.86,
-          borderRadius: '28px',
-          filter: 'brightness(0.4)',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: exigenceEl,
-            start: 'top bottom',
-            end: 'top top',
-            scrub: 1.8
-          }
-        });
-      }
-    }, ref);
-
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section className="sv-hero" ref={ref}>
-      <div className="sv-hero-bg" />
-
-      {/* Mots éditoriaux — z:1, derrière l'image */}
-      <div className="sv-hero-words">
-        <h1 className="sv-hero-title-stack">
-          <span className="sv-hw sv-display sv-hero-word sv-hero-word-display" style={{ color: '#E8A4B0' }}>
-            ÉCLAT
-          </span>
-          <span className="sv-hw sv-display sv-hero-word sv-hero-word-display" style={{ color: '#E8A4B0' }}>
-            DOUCEUR
-          </span>
-          <span className="sv-hw sv-italic sv-hero-word sv-hero-word-script" style={{ color: '#F5F0EE', fontFamily: "'Cormorant Garamond', serif" }}>
-            Confiance
-          </span>
-        </h1>
-      </div>
-
-      {/* Image personnages — z:2, au-dessus du texte */}
-      <div
-        className="sv-hero-img"
-        style={{ backgroundImage: 'url("assets/hero-cloud.webp")' }}
-      />
-      <div className="sv-hero-vignette" />
-
-      {/* CTA bas gauche */}
-      <div className="sv-hero-cta-floating">
-        <button
-          className="sv-btn-outline"
-          onClick={() => setRoute({ page: 'catalog', category: 'collagenes' })}
-        >
-          DÉCOUVRIR LA COLLECTION
-        </button>
-        {/* La page Philosophie est retirée en attendant sa refonte. */}
-      </div>
-
-      {/* Mini carte produit bas droite — style NØRD */}
-      <div className="sv-hero-product-card" onClick={() => setRoute({ page: 'catalog', category: 'lait' })}>
-        <div className="sv-hero-pc-img-wrap">
-          <ImgFallback
-            src="assets/aveeno_fond_noir.webp"
-            alt="Aveeno Lait de Corps"
-            className="sv-hero-pc-img"
-            placeholder=""
-          />
-        </div>
-        <div className="sv-hero-pc-info">
-          <p className="sv-display sv-hero-pc-name">LAIT DE CORPS</p>
-          <button
-            className="sv-hero-pc-link"
-            onClick={(e) => { e.stopPropagation(); setRoute({ page: 'catalog', category: 'lait' }); }}
-          >
-            Découvrir le produit →
-          </button>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -179,13 +69,17 @@ function Exigence() {
       });
 
       // Cartes — montée forte et réelle au scroll (pas faible)
+      // Sur mobile elles sont empilées sous les portraits : pas de parallaxe,
+      // elle les ferait passer par-dessus et laisserait un vide en dessous.
       const section = ref.current;
+      const empilees = window.matchMedia('(max-width: 900px)').matches;
       gsap.utils.toArray('.sv-ex-card').forEach((card, i) => {
         gsap.from(card, {
-          opacity: 0, y: 200, duration: 1, ease: 'power3.out',
-          delay: i * 0.12,
-          scrollTrigger: { trigger: '.sv-ex-cards', start: 'top 90%' }
+          opacity: 0, y: empilees ? 50 : 200, duration: empilees ? 0.6 : 1, ease: 'power3.out',
+          delay: empilees ? 0 : i * 0.12,
+          scrollTrigger: { trigger: empilees ? card : '.sv-ex-cards', start: empilees ? 'top 96%' : 'top 90%' }
         });
+        if (empilees) return;
         gsap.to(card, {
           y: -(120 + i * 40),
           ease: 'none',
@@ -892,7 +786,6 @@ function BentoGallery() {
 }
 
 window.ImgFallback    = ImgFallback;
-window.Hero           = Hero;
 window.Exigence       = Exigence;
 window.RituelComplet  = RituelComplet;
 window.NosProduits    = NosProduits;

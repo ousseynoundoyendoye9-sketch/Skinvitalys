@@ -1,12 +1,14 @@
-// Renvoie les commandes reçues par le formulaire « commandes » à la
-// page « Mes commandes », si le mot de passe est bon.
+// Renvoie les commandes reçues à la page « Mes commandes », si le mot de
+// passe est bon.
 import {
   reponse,
-  reponsesDuFormulaire,
+  magasin,
   motDePasseValide,
   configurationManquante,
   pause,
 } from "../lib/securite.mjs";
+
+const MAX = 500;
 
 export default async (req) => {
   if (req.method !== "POST") return reponse(405, { erreur: "Méthode refusée." });
@@ -27,29 +29,18 @@ export default async (req) => {
       return reponse(401, { erreur: "Mot de passe incorrect." });
     }
 
-    const entrees = await reponsesDuFormulaire("commandes");
-    if (entrees === null) {
-      return reponse(200, {
-        commandes: [],
-        note: "Le formulaire des commandes n'est pas encore activé sur Netlify.",
-      });
-    }
+    // Les clés commencent par la date : l'ordre alphabétique est l'ordre
+    // chronologique. La plus récente d'abord.
+    const store = magasin("commandes");
+    const cles = (await store.list()).blobs.map((b) => b.key).sort().reverse();
+    const commandes = await Promise.all(
+      cles.slice(0, MAX).map((k) => store.get(k, { type: "json" }))
+    );
 
-    const commandes = entrees.map((e) => {
-      const d = e.data || {};
-      return {
-        numero: d.numero || "—",
-        date: d.date || e.created_at,
-        client: d.client || "—",
-        telephone: d.telephone || "",
-        adresse: d.adresse || "—",
-        articles: d.articles || "",
-        total: Number(d.total) || 0,
-        paiement: d.paiement || "—",
-      };
+    return reponse(200, {
+      commandes: commandes.filter(Boolean),
+      note: cles.length > MAX ? `Les ${MAX} commandes les plus récentes sont affichées.` : "",
     });
-
-    return reponse(200, { commandes, note: "" });
   } catch (e) {
     console.error(e);
     return reponse(500, { erreur: "Le service des commandes ne répond pas." });
