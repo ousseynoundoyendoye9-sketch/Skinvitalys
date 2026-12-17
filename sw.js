@@ -15,7 +15,7 @@
  * Penser à changer VERSION à chaque déploiement : cela vide les anciens
  * caches. « node build.js » ne le fait pas tout seul.
  */
-const VERSION = "skinvitalis-v6";
+const VERSION = "skinvitalis-v7";
 
 // Le strict minimum pour afficher quelque chose hors connexion.
 const SOCLE = [

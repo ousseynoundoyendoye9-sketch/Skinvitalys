@@ -193,7 +193,7 @@ function Hero({
     debut: 0
   })), /*#__PURE__*/React.createElement("svg", {
     className: "hp-marque",
-    viewBox: "8 8 1050 122",
+    viewBox: "8 8 1008 122",
     role: "img",
     "aria-label": "SkinVitalis"
   }, /*#__PURE__*/React.createElement(HpTraces, {

@@ -98,7 +98,7 @@ function Hero({ setRoute, pret }) {
       <svg className="hp-embleme" viewBox="6 8 582 564" aria-hidden="true">
         <HpTraces traces={LOGO_EMBLEME} debut={0} />
       </svg>
-      <svg className="hp-marque" viewBox="8 8 1050 122" role="img" aria-label="SkinVitalis">
+      <svg className="hp-marque" viewBox="8 8 1008 122" role="img" aria-label="SkinVitalis">
         <HpTraces traces={LOGO_MOT} debut={6} />
       </svg>
 

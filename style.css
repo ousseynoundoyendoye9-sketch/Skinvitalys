@@ -3933,8 +3933,8 @@ input, select { font: inherit; color: inherit; background: transparent; border: 
 .hp-hero {
   --hp-bord: clamp(18px, 3.4vw, 64px);
   --hp-rose: #E8A4B0;
-  /* le mot du logo prend toute la largeur : 8,6 fois plus large que haut */
-  --hp-marque-h: calc((100vw - 2 * var(--hp-bord)) / 8.6);
+  /* le mot du logo prend toute la largeur : 8,26 fois plus large que haut */
+  --hp-marque-h: calc((100vw - 2 * var(--hp-bord)) / 8.26);
   --hp-bas: 58px;                  /* ligne du bas, sous le logo */
   --hp-haut: 92px;                 /* barre de navigation */
   /* hauteur libre entre le menu et le mot du logo */
